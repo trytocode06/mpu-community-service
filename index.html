@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="title">Quiz It Right – Recycling Game</title>
+<!-- Hide the title-screen layers before the first frame (skipped for reduced motion); intro.js animates them in.
+     Failsafe: if intro.js never runs, everything is shown after 4s. -->
+<script>(function(){var r=document.documentElement;if(r.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){r.classList.add("intro");setTimeout(function(){r.classList.remove("intro")},4000)}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/sort.css">
+</head>
+<body class="on-menu">
+<div class="city" aria-hidden="true">
+ <svg viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice">
+  <!-- Back row (softer distant skyline) -->
+  <g stroke="#1b1f3b" stroke-width="4" stroke-linejoin="round" opacity=".82">
+   <rect x="30" y="130" width="90" height="210" rx="8" fill="#cde8ff"/>
+   <rect x="175" y="95" width="110" height="245" rx="8" fill="#d9e8ff"/>
+   <rect x="355" y="115" width="95" height="225" rx="8" fill="#cde8ff"/>
+   <rect x="520" y="75" width="115" height="265" rx="8" fill="#d9e8ff"/>
+   <rect x="780" y="85" width="120" height="255" rx="8" fill="#cde8ff"/>
+   <rect x="975" y="105" width="100" height="235" rx="8" fill="#d9e8ff"/>
+   <rect x="1155" y="80" width="115" height="260" rx="8" fill="#cde8ff"/>
+   <rect x="1325" y="120" width="95" height="220" rx="8" fill="#d9e8ff"/>
+   <!-- Distant subtle windows -->
+   <g fill="#ffffff" stroke="none" opacity=".6">
+    <rect x="195" y="118" width="18" height="16" rx="3"/><rect x="225" y="118" width="18" height="16" rx="3"/><rect x="255" y="118" width="18" height="16" rx="3"/>
+    <rect x="195" y="146" width="18" height="16" rx="3"/><rect x="225" y="146" width="18" height="16" rx="3"/><rect x="255" y="146" width="18" height="16" rx="3"/>
+    <rect x="542" y="100" width="20" height="18" rx="3"/><rect x="572" y="100" width="20" height="18" rx="3"/><rect x="602" y="100" width="20" height="18" rx="3"/>
+    <rect x="542" y="130" width="20" height="18" rx="3"/><rect x="572" y="130" width="20" height="18" rx="3"/><rect x="602" y="130" width="20" height="18" rx="3"/>
+    <rect x="802" y="110" width="20" height="18" rx="3"/><rect x="832" y="110" width="20" height="18" rx="3"/><rect x="862" y="110" width="20" height="18" rx="3"/>
+    <rect x="1177" y="104" width="20" height="18" rx="3"/><rect x="1207" y="104" width="20" height="18" rx="3"/><rect x="1237" y="104" width="20" height="18" rx="3"/>
+   </g>
+  </g>
+
+  <!-- Front row: crisp blocky cartoon buildings matching Quiz It Right artstyle -->
+  <g stroke="#1b1f3b" stroke-width="5" stroke-linejoin="round">
+   <!-- Building 1 (Far left, warm cream + orange roof) -->
+   <rect x="-10" y="170" width="125" height="170" rx="10" fill="#ffe6b3"/>
+   <rect x="-10" y="170" width="125" height="22" rx="8" fill="#ff8a1f"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="12" y="210" width="26" height="24" rx="4"/><rect x="50" y="210" width="26" height="24" rx="4"/><rect x="86" y="210" width="18" height="24" rx="4"/>
+    <rect x="12" y="248" width="26" height="24" rx="4"/><rect x="50" y="248" width="26" height="24" rx="4"/><rect x="86" y="248" width="18" height="24" rx="4"/>
+    <rect x="12" y="286" width="26" height="24" rx="4"/><rect x="50" y="286" width="26" height="24" rx="4"/>
+   </g>
+
+   <!-- Building 2 (Left-mid, white + blue roof + gold bands) -->
+   <rect x="105" y="135" width="150" height="205" rx="10" fill="#fff8e8"/>
+   <rect x="105" y="135" width="150" height="24" rx="8" fill="#2f7df6"/>
+   <rect x="145" y="117" width="70" height="18" rx="6" fill="#2f7df6"/>
+   <rect x="105" y="204" width="150" height="10" fill="#ffc81e" stroke-width="3.5"/>
+   <rect x="105" y="264" width="150" height="10" fill="#ffc81e" stroke-width="3.5"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="125" y="172" width="28" height="24" rx="4"/><rect x="166" y="172" width="28" height="24" rx="4"/><rect x="207" y="172" width="28" height="24" rx="4"/>
+    <rect x="125" y="226" width="28" height="26" rx="4"/><rect x="166" y="226" width="28" height="26" rx="4"/><rect x="207" y="226" width="28" height="26" rx="4"/>
+    <rect x="125" y="286" width="28" height="26" rx="4"/><rect x="207" y="286" width="28" height="26" rx="4"/>
+   </g>
+   <rect x="164" y="290" width="32" height="50" rx="5" fill="#2f7df6"/>
+
+   <!-- Building 3 (Coral apartment) -->
+   <rect x="265" y="185" width="135" height="155" rx="10" fill="#ffd9cc"/>
+   <rect x="265" y="185" width="135" height="22" rx="8" fill="#ef4a4a"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="285" y="222" width="26" height="22" rx="4"/><rect x="320" y="222" width="26" height="22" rx="4"/><rect x="355" y="222" width="26" height="22" rx="4"/>
+    <rect x="285" y="258" width="26" height="22" rx="4"/><rect x="320" y="258" width="26" height="22" rx="4"/><rect x="355" y="258" width="26" height="22" rx="4"/>
+    <rect x="285" y="294" width="26" height="22" rx="4"/><rect x="355" y="294" width="26" height="22" rx="4"/>
+   </g>
+   <rect x="320" y="296" width="26" height="44" rx="4" fill="#ef4a4a"/>
+
+   <!-- Building 4 (Center-left low shop/flat, green roof) -->
+   <rect x="415" y="220" width="120" height="120" rx="10" fill="#fff8e8"/>
+   <rect x="415" y="220" width="120" height="20" rx="8" fill="#38c85a"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="435" y="254" width="28" height="24" rx="4"/><rect x="485" y="254" width="28" height="24" rx="4"/>
+    <rect x="435" y="290" width="28" height="24" rx="4"/><rect x="485" y="290" width="28" height="24" rx="4"/>
+   </g>
+
+   <!-- Building 5 (Center-right apartment, orange roof) -->
+   <rect x="905" y="200" width="135" height="140" rx="10" fill="#ffe6b3"/>
+   <rect x="905" y="200" width="135" height="22" rx="8" fill="#ff8a1f"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="925" y="236" width="26" height="22" rx="4"/><rect x="960" y="236" width="26" height="22" rx="4"/><rect x="995" y="236" width="26" height="22" rx="4"/>
+    <rect x="925" y="272" width="26" height="22" rx="4"/><rect x="960" y="272" width="26" height="22" rx="4"/><rect x="995" y="272" width="26" height="22" rx="4"/>
+   </g>
+
+   <!-- Building 6 (Right-mid tall tower, blue roof + gold accents) -->
+   <rect x="1050" y="128" width="160" height="212" rx="10" fill="#fff8e8"/>
+   <rect x="1050" y="128" width="160" height="24" rx="8" fill="#2f7df6"/>
+   <rect x="1095" y="110" width="70" height="18" rx="6" fill="#ffc81e"/>
+   <rect x="1050" y="198" width="160" height="10" fill="#ffc81e" stroke-width="3.5"/>
+   <rect x="1050" y="258" width="160" height="10" fill="#ffc81e" stroke-width="3.5"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="1070" y="164" width="28" height="24" rx="4"/><rect x="1116" y="164" width="28" height="24" rx="4"/><rect x="1162" y="164" width="28" height="24" rx="4"/>
+    <rect x="1070" y="220" width="28" height="26" rx="4"/><rect x="1116" y="220" width="28" height="26" rx="4"/><rect x="1162" y="220" width="28" height="26" rx="4"/>
+    <rect x="1070" y="280" width="28" height="26" rx="4"/><rect x="1162" y="280" width="28" height="26" rx="4"/>
+   </g>
+   <rect x="1114" y="286" width="32" height="54" rx="5" fill="#2f7df6"/>
+
+   <!-- Building 7 (Far right, coral + red roof) -->
+   <rect x="1225" y="165" width="145" height="175" rx="10" fill="#ffd9cc"/>
+   <rect x="1225" y="165" width="145" height="22" rx="8" fill="#ef4a4a"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="1245" y="204" width="28" height="24" rx="4"/><rect x="1285" y="204" width="28" height="24" rx="4"/><rect x="1325" y="204" width="28" height="24" rx="4"/>
+    <rect x="1245" y="244" width="28" height="24" rx="4"/><rect x="1285" y="244" width="28" height="24" rx="4"/><rect x="1325" y="244" width="28" height="24" rx="4"/>
+    <rect x="1245" y="284" width="28" height="24" rx="4"/><rect x="1285" y="284" width="28" height="24" rx="4"/>
+   </g>
+
+   <!-- Building 8 (Edge right, green roof) -->
+   <rect x="1378" y="205" width="80" height="135" rx="10" fill="#fff8e8"/>
+   <rect x="1378" y="205" width="80" height="20" rx="8" fill="#38c85a"/>
+   <g fill="#7fd3ff" stroke-width="3.5">
+    <rect x="1396" y="242" width="24" height="22" rx="4"/>
+    <rect x="1396" y="278" width="24" height="22" rx="4"/>
+   </g>
+
+   <!-- Blocky trees along the street -->
+   <g stroke-width="4">
+    <rect x="251" y="302" width="14" height="38" fill="#8a5a2b"/>
+    <rect x="234" y="264" width="48" height="42" rx="14" fill="#38c85a"/>
+    <rect x="400" y="306" width="12" height="34" fill="#8a5a2b"/>
+    <rect x="385" y="274" width="42" height="36" rx="12" fill="#4fd86c"/>
+    <rect x="1036" y="304" width="14" height="36" fill="#8a5a2b"/>
+    <rect x="1020" y="268" width="46" height="40" rx="14" fill="#38c85a"/>
+    <rect x="1210" y="306" width="12" height="34" fill="#8a5a2b"/>
+    <rect x="1196" y="276" width="40" height="34" rx="12" fill="#4fd86c"/>
+   </g>
+  </g>
+ </svg>
+</div>
+<div class="base"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+<div class="xp" id="xp"><i id="xpbar"></i></div>
+
+<!-- Language switcher (top right) -->
+<div class="lang" id="lang">
+ <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-aria="lang.label" aria-label="Language"><span id="langCode">ENG</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <ul class="lang-list" id="langList" role="listbox" tabindex="-1" data-i18n-aria="lang.label" aria-label="Language" hidden></ul>
+</div>
+
+<!-- Main menu -->
+<section class="screen on" id="s-menu">
+ <h1 data-intro="1">QUIZ IT RIGHT</h1>
+ <div class="panel" data-intro="2">
+  <button class="btn" id="mainPlay" data-intro="3" data-i18n="menu.play">PLAY</button>
+  <div class="menu-sub" data-intro="4">
+   <button class="btn alt" id="infoBtn" type="button" data-i18n="menu.info">INFO</button>
+   <button class="btn or qbtn" id="slidesBtn" type="button" data-i18n-aria="slides.aria" aria-label="Recycling Guide Slides">?</button>
+  </div>
+ </div>
+</section>
+
+<!-- Mode select -->
+<section class="screen" id="s-modes">
+ <h2 data-i18n="modes.title">CHOOSE A MODE</h2>
+ <div class="modes">
+  <button class="mcard" id="cardQuiz"><span class="mi">❓</span><b>Quiz It Right</b><small data-i18n="modes.quizDesc">Sort items into the right bin. Beat the clock or go unlimited!</small></button>
+  <button class="mcard" id="cardSort"><span class="mi">🗂️</span><b>Sort It Right</b><small data-i18n="modes.sortDesc">Fix the mixed-up bins across 5 stages. Watch your lives!</small></button>
+ </div>
+ <button class="btn alt" id="modesBack" data-i18n="common.back">BACK</button>
+</section>
+
+<!-- Quiz It Right hub (the previous home screen, unchanged) -->
+<section class="screen" id="s-home">
+ <h1>QUIZ IT RIGHT</h1>
+ <div class="panel">
+  <button class="btn" id="playQuiz" data-i18n="hub.quiz">QUIZ MODE</button>
+  <div class="cap" data-i18n="hub.quizCap">Sort 10 items as fast as you can!</div>
+  <button class="btn or" id="playUnl" data-i18n="hub.unl">UNLIMITED MODE</button>
+  <div class="cap" data-i18n="hub.unlCap">Endless items, 3 lives. Build a streak for x2, x3 points!</div>
+  <button class="btn alt" id="lbHome" data-i18n="common.leaderboard">LEADERBOARD</button>
+  <button class="btn alt" id="hubBack" data-i18n="common.back">BACK</button>
+ </div>
+</section>
+
+<!-- Username -->
+<section class="screen" id="s-name">
+ <h1 data-i18n="name.title">WHO’S PLAYING?</h1>
+ <div class="panel">
+  <p style="font-size:20px;margin-top:0;font-weight:700" id="modeTag"></p>
+  <input id="uname" maxlength="16" autocomplete="off" placeholder="Your username" aria-label="Username" data-i18n-placeholder="name.placeholder" data-i18n-aria="name.aria">
+  <div class="err" id="uerr" role="alert"></div>
+  <button class="btn" id="play" data-i18n="name.start">START</button>
+  <button class="btn alt" id="backName" data-i18n="common.back">BACK</button>
+  <div class="cap" data-i18n="name.rule">3–16 letters, numbers or underscores</div>
+ </div>
+</section>
+
+<!-- Game -->
+<section class="screen" id="s-game">
+ <div class="stage">
+  <div class="side">
+   <div class="pill">⏱ <span id="timer">0.0</span>s</div>
+   <div class="scorebox"><b id="score">0</b><span data-i18n="game.score">Score</span></div>
+   <div class="lives" id="lifeBox"></div>
+   <div class="mini"><h3 data-i18n="game.leaderboard">Leaderboard</h3><div class="list" id="miniList"></div></div>
+  </div>
+  <div class="mid">
+   <div class="hint" id="hint"></div>
+   <div class="cname" id="curName"></div>
+   <div class="item" id="cur" tabindex="0" role="button" aria-label="Current item" data-i18n-aria="game.itemAria"></div>
+  </div>
+  <div class="next"><div class="nextc" id="nextc"></div><span data-i18n="game.next">Next</span><br><button class="btn sm alt quit" id="quitBtn" data-i18n="common.back">BACK</button></div>
+  <div class="bins" id="bins"></div>
+ </div>
+</section>
+
+<!-- Results -->
+<section class="screen" id="s-result">
+ <h2 id="rTitle" data-i18n="res.done">ROUND COMPLETE!</h2>
+ <div class="panel">
+  <div class="stats">
+   <div class="stat"><span data-i18n="res.final">Final score</span><b id="rScore">0</b></div>
+   <div class="stat"><span data-i18n="res.correct">Correct</span><b id="rCorrect">0</b></div>
+   <div class="stat"><span data-i18n="res.time">Time</span><b id="rTime">0s</b></div>
+   <div class="stat"><span id="rL4" data-i18n="res.bonus">Perfect bonus</span><b id="rX">0</b></div>
+  </div>
+  <div class="rank" id="rRank"></div>
+  <button class="btn" id="again" data-i18n="res.again">PLAY AGAIN</button>
+  <button class="btn alt" id="next" data-i18n="res.next">NEXT PLAYER</button><br>
+  <button class="btn alt" id="lb2" data-i18n="common.leaderboard">LEADERBOARD</button>
+  <button class="btn alt" id="home" data-i18n="res.home">HOME</button>
+ </div>
+</section>
+
+<!-- Leaderboards (two tabs) -->
+<section class="screen" id="s-board">
+ <h2 data-i18n="board.title">TOP 10 PLAYERS</h2>
+ <div class="tabs"><button class="btn sm" id="tabQ" data-i18n="hub.quiz">QUIZ MODE</button><button class="btn sm alt" id="tabU" data-i18n="hub.unl">UNLIMITED MODE</button></div>
+ <div class="list" id="list"></div>
+ <button class="btn" id="back" data-i18n="common.back">BACK</button>
+ <div class="cap" id="bcap"></div>
+</section>
+
+<!-- Sort It Right: board -->
+<section class="screen" id="s-sort">
+ <div class="shud"><div class="pill" id="stg" data-i18n="sort.stage" data-i18n-vars='{"n":1}'>STAGE 1</div><div class="hearts" id="hearts"></div><button class="btn sm alt" id="mapBtn" data-i18n="sort.map">MAP</button></div>
+ <div class="sgrid" id="sgrid"></div>
+</section>
+
+<!-- Sort It Right: stage map -->
+<section class="screen" id="s-map">
+ <div class="banner">SORT IT RIGHT</div>
+ <div class="map" id="map">
+  <svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M20 112 C45 118 75 108 68 92 S20 84 28 68 S80 58 72 44 S25 32 36 18" fill="none" stroke="#1b1f3b" stroke-width="9" stroke-linecap="round"/>
+   <path d="M20 112 C45 118 75 108 68 92 S20 84 28 68 S80 58 72 44 S25 32 36 18" fill="none" stroke="#f5e2a8" stroke-width="6" stroke-linecap="round"/>
+   <path d="M20 112 C45 118 75 108 68 92 S20 84 28 68 S80 58 72 44 S25 32 36 18" fill="none" stroke="#c99a4a" stroke-width="1.2" stroke-dasharray="2 3.5" stroke-linecap="round"/>
+  </svg>
+ </div>
+ <button class="btn alt" id="mapBack" data-i18n="common.back">BACK</button>
+</section>
+
+<!-- Sort It Right: game over, victory, stage-clear popup -->
+<section class="screen" id="s-over">
+ <h2 data-i18n="over.title">GAME OVER</h2>
+ <div class="panel">
+  <p style="font-size:22px;margin-top:0" data-i18n="over.msg">You ran out of lives!</p><div style="font-size:56px">💔</div>
+  <button class="btn" id="retry" data-i18n="over.retry">RETRY</button><button class="btn or" id="overMap" data-i18n="common.back">BACK</button><button class="btn alt" id="overMenu" data-i18n="over.menu">BACK TO MENU</button>
+ </div>
+</section>
+<section class="screen" id="s-win">
+ <h2 data-i18n="win.title">YOU WON!</h2>
+ <div class="panel">
+  <div class="stars" id="winStars"></div><p style="font-size:22px" data-i18n="win.msg">🎉 Congratulations! You cleared all 5 stages of Sort It Right!</p>
+  <button class="btn" id="winAgain" data-i18n="res.again">PLAY AGAIN</button><button class="btn alt" id="winMenu" data-i18n="over.menu">BACK TO MENU</button>
+ </div>
+</section>
+<div class="modal" id="pop"><div class="panel">
+ <h2 id="popTitle" data-i18n="sort.clear" data-i18n-vars='{"n":1}'>STAGE 1 CLEAR!</h2><div class="stars" id="popStars"></div>
+ <button class="btn" id="popNext" data-i18n="sort.nextStage">NEXT STAGE</button>
+</div></div>
+
+<!-- Community Service Info Box -->
+<div class="modal" id="infoModal">
+ <div class="panel info-panel">
+  <h2 class="modal-h2" data-i18n="info.title">Community Service for Sunway Desa Mentari</h2>
+  <div class="info-pic-wrap">
+   <img class="info-pic" src="assets/sunway-desa-mentari.jpg" alt="Sunway Desa Mentari">
+  </div>
+  <p class="info-desc" data-i18n="info.desc">We did this project to help the residents of Sunway Desa Mentari learn more about recycling and how to throw their rubbish in the right bin.</p>
+  <button class="btn sm alt" id="infoClose" type="button" data-i18n="adm.close">CLOSE</button>
+ </div>
+</div>
+
+<!-- Canva Slides (?) Box -->
+<div class="modal" id="slidesModal">
+ <div class="panel slides-panel">
+  <h2 class="modal-h2" data-i18n="slides.title">HOW TO RECYCLE</h2>
+  <div class="slides-wrap">
+   <iframe loading="lazy" src="https://www.canva.com/design/DAHbSG-PqTY/HkI_sPG9BjTKB0DZ2Sx5Sg/view?embed" allowfullscreen allow="fullscreen" title="Sunway Desa Mentari Recycling Slides"></iframe>
+  </div>
+  <div class="slides-actions">
+   <a class="btn sm or" href="https://www.canva.com/design/DAHbSG-PqTY/HkI_sPG9BjTKB0DZ2Sx5Sg/view" target="_blank" rel="noopener noreferrer" data-i18n="slides.open">OPEN IN CANVA ↗</a>
+   <button class="btn sm alt" id="slidesClose" type="button" data-i18n="adm.close">CLOSE</button>
+  </div>
+ </div>
+</div>
+
+<!-- Admin -->
+<button class="adminBtn" id="adminBtn" aria-label="Admin" data-i18n-aria="adm.btn">⚙</button>
+<div class="modal" id="adm"><div class="panel">
+ <div id="admLogin">
+  <h2 style="font-size:28px" data-i18n="adm.title">ADMIN</h2>
+  <input id="admPw" type="password" placeholder="Password" autocomplete="off" aria-label="Admin password" data-i18n-placeholder="adm.pw" data-i18n-aria="adm.pwAria">
+  <div class="err" id="admErr" role="alert"></div>
+  <button class="btn sm" id="admGo" data-i18n="adm.enter">ENTER</button><button class="btn sm alt" id="admX1" data-i18n="adm.close">CLOSE</button>
+ </div>
+ <div id="admPanel" style="display:none">
+  <h2 style="font-size:28px" data-i18n="adm.panel">ADMIN PANEL</h2>
+  <div><button class="btn sm" id="admTQ" data-i18n="adm.quiz">QUIZ</button><button class="btn sm alt" id="admTU" data-i18n="adm.unl">UNLIMITED</button></div>
+  <div id="admList"></div>
+  <button class="btn sm red" id="admClear" data-i18n="adm.clear">CLEAR ALL SCORES</button><button class="btn sm alt" id="admX2" data-i18n="adm.close">CLOSE</button>
+  <div class="cap" id="admCap"></div>
+  <div style="border-top:3px solid var(--ink);margin-top:10px;padding-top:8px">
+   <div class="cap" id="admSort"></div>
+   <button class="btn sm red" id="admSortReset" data-i18n="adm.resetSort">RESET SORT IT RIGHT PROGRESS</button>
+  </div>
+ </div>
+</div></div>
+
+<!-- Load order matters: each file uses things defined in the ones above it -->
+<script src="js/translations.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/sort.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+<script src="js/intro.js"></script>
+</body>
+</html>
