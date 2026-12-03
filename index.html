@@ -7,6 +7,7 @@
 <!-- Hide the title-screen layers before the first frame (skipped for reduced motion); intro.js animates them in.
      Failsafe: if intro.js never runs, everything is shown after 4s. -->
 <script>(function(){var r=document.documentElement;if(r.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){r.classList.add("intro");setTimeout(function(){r.classList.remove("intro")},4000)}})()</script>
+<script>(function(){try{if(localStorage.getItem("rr:darkMode")==="1")document.documentElement.classList.add("dark")}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
@@ -15,11 +16,221 @@
 </head>
 <body>
 <div class="base"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+<!-- Kuala Lumpur City Skyline (Merdeka 118, KL Tower, KLCC, TRX) & Comic Trees -->
+<div class="skyline-wrap" aria-hidden="true">
+ <div class="night-sky">
+  <div class="moon"></div>
+  <span class="star st1"></span><span class="star st2"></span><span class="star st3"></span>
+  <span class="star st4"></span><span class="star st5"></span><span class="star st6"></span>
+  <span class="star st7"></span><span class="star st8"></span>
+ </div>
+ <svg class="skyline-svg" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice">
+  <!-- Back layer generic city skyscrapers -->
+  <g class="bld-back" stroke="#1b1f3b" stroke-width="4" stroke-linejoin="round">
+   <rect x="16" y="182" width="78" height="178" rx="6"/>
+   <rect x="148" y="158" width="76" height="202" rx="6"/>
+   <rect x="174" y="138" width="24" height="20" rx="4"/>
+   <rect x="566" y="172" width="88" height="188" rx="6"/>
+   <rect x="878" y="152" width="90" height="208" rx="6"/>
+   <rect x="908" y="130" width="30" height="22" rx="4"/>
+   <rect x="1148" y="144" width="96" height="216" rx="6"/>
+   <rect x="1330" y="162" width="94" height="198" rx="6"/>
+   <line x1="1377" y1="128" x2="1377" y2="162" stroke-linecap="round"/>
+  </g>
+
+  <!-- MERDEKA 118 (left-center landmark) -->
+  <g class="kl-landmark kl-118" stroke="#1b1f3b" stroke-width="4.2" stroke-linejoin="round">
+   <line x1="300" y1="22" x2="300" y2="88" stroke-width="4.5" stroke-linecap="round"/>
+   <circle class="beacon" cx="300" cy="18" r="5"/>
+   <polygon class="kl-body" points="250,360 258,214 278,132 300,86 324,138 342,222 350,360"/>
+   <polygon class="kl-facet" points="278,132 300,86 324,138 300,176"/>
+   <polygon class="kl-facet2" points="258,214 278,132 300,176 290,268"/>
+   <!-- Diagonal illuminated crystal strips -->
+   <line class="kl-neon" x1="278" y1="132" x2="300" y2="176" stroke-width="3.5" stroke-linecap="round"/>
+   <line class="kl-neon" x1="324" y1="138" x2="300" y2="176" stroke-width="3.5" stroke-linecap="round"/>
+   <line class="kl-neon" x1="258" y1="214" x2="290" y2="268" stroke-width="3.5" stroke-linecap="round"/>
+   <line class="kl-neon" x1="342" y1="222" x2="306" y2="282" stroke-width="3.5" stroke-linecap="round"/>
+   <line class="kl-neon" x1="300" y1="88" x2="300" y2="335" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+  </g>
+
+  <!-- KL TOWER / MENARA KL (center-left landmark) -->
+  <g class="kl-landmark kl-tower" stroke="#1b1f3b" stroke-width="4.2" stroke-linejoin="round">
+   <line x1="510" y1="36" x2="510" y2="108" stroke-width="4.5" stroke-linecap="round"/>
+   <line x1="498" y1="68" x2="522" y2="68" stroke-width="3.5" stroke-linecap="round"/>
+   <circle class="beacon" cx="510" cy="32" r="5"/>
+   <!-- Pedestal & tapered shaft -->
+   <polygon class="kl-body" points="484,360 494,304 526,304 536,360"/>
+   <polygon class="kl-body" points="498,304 501,158 519,158 522,304"/>
+   <line class="kl-neon" x1="510" y1="164" x2="510" y2="300" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/>
+   <!-- Observation pod / Sky Deck -->
+   <path class="kl-facet" d="M482,150 Q510,162 538,150 L533,159 Q510,167 487,159 Z"/>
+   <rect class="kl-body" x="475" y="128" width="70" height="22" rx="10"/>
+   <path class="kl-facet2" d="M483,128 Q510,108 537,128 Z"/>
+   <rect class="kl-body" x="497" y="106" width="26" height="10" rx="4"/>
+   <!-- Illuminated pod windows -->
+   <g class="kl-win" stroke="#1b1f3b" stroke-width="2">
+    <rect x="483" y="133" width="10" height="11" rx="2"/>
+    <rect x="497" y="133" width="10" height="11" rx="2"/>
+    <rect x="513" y="133" width="10" height="11" rx="2"/>
+    <rect x="527" y="133" width="10" height="11" rx="2"/>
+   </g>
+  </g>
+
+  <!-- KLCC / PETRONAS TWIN TOWERS (center-right landmark) -->
+  <g class="kl-landmark kl-klcc" stroke="#1b1f3b" stroke-width="4.2" stroke-linejoin="round">
+   <!-- Twin spires & beacons -->
+   <line x1="710" y1="34" x2="710" y2="78" stroke-width="4.5" stroke-linecap="round"/>
+   <line x1="820" y1="34" x2="820" y2="78" stroke-width="4.5" stroke-linecap="round"/>
+   <circle class="beacon" cx="710" cy="30" r="5"/>
+   <circle class="beacon" cx="820" cy="30" r="5"/>
+
+   <!-- Tower 1 (Left) stepped tiers -->
+   <rect class="kl-body" x="676" y="246" width="68" height="114" rx="6"/>
+   <rect class="kl-body" x="681" y="186" width="58" height="62" rx="6"/>
+   <rect class="kl-body" x="687" y="136" width="46" height="52" rx="5"/>
+   <rect class="kl-body" x="693" y="102" width="34" height="36" rx="5"/>
+   <rect class="kl-facet" x="699" y="78" width="22" height="26" rx="5"/>
+
+   <!-- Tower 2 (Right) stepped tiers -->
+   <rect class="kl-body" x="786" y="246" width="68" height="114" rx="6"/>
+   <rect class="kl-body" x="791" y="186" width="58" height="62" rx="6"/>
+   <rect class="kl-body" x="797" y="136" width="46" height="52" rx="5"/>
+   <rect class="kl-body" x="803" y="102" width="34" height="36" rx="5"/>
+   <rect class="kl-facet" x="809" y="78" width="22" height="26" rx="5"/>
+
+   <!-- Iconic Skybridge + Arch Support Struts -->
+   <polyline fill="none" stroke="#1b1f3b" stroke-width="4" stroke-linecap="round" points="742,236 765,210 788,236"/>
+   <rect class="kl-facet2" x="737" y="196" width="56" height="14" rx="4"/>
+
+   <!-- Lit Windows across KLCC Towers & Skybridge -->
+   <g class="kl-win" stroke="#1b1f3b" stroke-width="2">
+    <!-- Skybridge windows -->
+    <rect x="745" y="200" width="10" height="6" rx="1.5"/>
+    <rect x="760" y="200" width="10" height="6" rx="1.5"/>
+    <rect x="775" y="200" width="10" height="6" rx="1.5"/>
+    <!-- Left Tower windows -->
+    <rect x="699" y="112" width="22" height="8" rx="2"/>
+    <rect x="694" y="148" width="32" height="9" rx="2"/>
+    <rect x="694" y="166" width="32" height="9" rx="2"/>
+    <rect x="689" y="198" width="42" height="10" rx="2"/>
+    <rect x="689" y="218" width="42" height="10" rx="2"/>
+    <rect x="684" y="258" width="52" height="11" rx="2"/>
+    <rect x="684" y="280" width="52" height="11" rx="2"/>
+    <rect x="684" y="302" width="52" height="11" rx="2"/>
+    <!-- Right Tower windows -->
+    <rect x="809" y="112" width="22" height="8" rx="2"/>
+    <rect x="804" y="148" width="32" height="9" rx="2"/>
+    <rect x="804" y="166" width="32" height="9" rx="2"/>
+    <rect x="799" y="198" width="42" height="10" rx="2"/>
+    <rect x="799" y="218" width="42" height="10" rx="2"/>
+    <rect x="794" y="258" width="52" height="11" rx="2"/>
+    <rect x="794" y="280" width="52" height="11" rx="2"/>
+    <rect x="794" y="302" width="52" height="11" rx="2"/>
+   </g>
+  </g>
+
+  <!-- THE EXCHANGE 106 / TRX (right-center landmark with illuminated crystal crown) -->
+  <g class="kl-landmark kl-trx" stroke="#1b1f3b" stroke-width="4.2" stroke-linejoin="round">
+   <circle class="beacon" cx="1080" cy="48" r="5"/>
+   <!-- Main sleek tower shaft -->
+   <rect class="kl-body" x="1036" y="132" width="88" height="228" rx="4"/>
+   <!-- Illuminated faceted glass crown -->
+   <polygon class="trx-crown" points="1036,132 1052,64 1080,54 1108,64 1124,132"/>
+   <!-- Crown diamond lattice lines -->
+   <line x1="1052" y1="64" x2="1080" y2="132" stroke-width="2.8"/>
+   <line x1="1108" y1="64" x2="1080" y2="132" stroke-width="2.8"/>
+   <line x1="1044" y1="98" x2="1116" y2="98" stroke-width="2.8"/>
+   <!-- Vertical window columns -->
+   <g class="kl-win" stroke="#1b1f3b" stroke-width="2">
+    <rect x="1048" y="148" width="14" height="170" rx="3"/>
+    <rect x="1073" y="148" width="14" height="170" rx="3"/>
+    <rect x="1098" y="148" width="14" height="170" rx="3"/>
+   </g>
+  </g>
+
+  <!-- Front layer generic city skyscrapers -->
+  <g class="bld-front" stroke="#1b1f3b" stroke-width="4.5" stroke-linejoin="round">
+   <rect x="72" y="216" width="92" height="144" rx="8"/>
+   <rect x="366" y="198" width="86" height="162" rx="8"/>
+   <rect x="922" y="196" width="88" height="164" rx="8"/>
+   <rect x="1212" y="186" width="106" height="174" rx="8"/>
+  </g>
+
+  <!-- Lit windows on generic city skyscrapers -->
+  <g class="bld-wins" stroke="#1b1f3b" stroke-width="2.5">
+   <rect x="90" y="236" width="16" height="20" rx="3"/><rect x="116" y="236" width="16" height="20" rx="3"/><rect x="142" y="236" width="16" height="20" rx="3"/>
+   <rect x="90" y="268" width="16" height="20" rx="3"/><rect x="142" y="268" width="16" height="20" rx="3"/>
+   <rect x="384" y="218" width="16" height="20" rx="3"/><rect x="410" y="218" width="16" height="20" rx="3"/>
+   <rect x="384" y="250" width="16" height="20" rx="3"/><rect x="410" y="250" width="16" height="20" rx="3"/>
+   <rect x="586" y="194" width="16" height="20" rx="3"/><rect x="616" y="194" width="16" height="20" rx="3"/>
+   <rect x="586" y="226" width="16" height="20" rx="3"/><rect x="616" y="226" width="16" height="20" rx="3"/>
+   <rect x="940" y="216" width="16" height="20" rx="3"/><rect x="970" y="216" width="16" height="20" rx="3"/>
+   <rect x="940" y="248" width="16" height="20" rx="3"/><rect x="970" y="248" width="16" height="20" rx="3"/>
+   <rect x="1168" y="168" width="16" height="20" rx="3"/><rect x="1198" y="168" width="16" height="20" rx="3"/>
+   <rect x="1232" y="208" width="18" height="22" rx="3"/><rect x="1262" y="208" width="18" height="22" rx="3"/><rect x="1292" y="208" width="18" height="22" rx="3"/>
+   <rect x="1232" y="242" width="18" height="22" rx="3"/><rect x="1292" y="242" width="18" height="22" rx="3"/>
+   <rect x="1352" y="186" width="16" height="20" rx="3"/><rect x="1384" y="186" width="16" height="20" rx="3"/>
+   <rect x="1352" y="218" width="16" height="20" rx="3"/><rect x="1384" y="218" width="16" height="20" rx="3"/>
+  </g>
+
+  <!-- Chunky Comic Trees & Bushes along the skyline foreground -->
+  <g class="scenery-trees" stroke="#1b1f3b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+   <!-- Low park bushes along the base -->
+   <path class="bush" d="M0,360 L0,338 Q22,324 44,338 Q68,322 92,338 Q115,326 138,340 L138,360 Z"/>
+   <path class="bush" d="M342,360 L342,340 Q368,324 394,338 Q420,322 448,338 Q472,326 496,342 L496,360 Z"/>
+   <path class="bush" d="M852,360 L852,340 Q880,322 910,338 Q938,324 966,340 L966,360 Z"/>
+   <path class="bush" d="M1285,360 L1285,338 Q1315,322 1345,338 Q1375,322 1405,338 Q1425,328 1440,340 L1440,360 Z"/>
+
+   <!-- Tree 1 (Far left) -->
+   <rect class="tree-trunk" x="44" y="316" width="14" height="44" rx="4"/>
+   <circle class="tree-leaf" cx="36" cy="306" r="19"/>
+   <circle class="tree-leaf" cx="66" cy="306" r="19"/>
+   <circle class="tree-leaf-hi" cx="51" cy="288" r="23"/>
+
+   <!-- Tree 2 (Left-mid) -->
+   <rect class="tree-trunk" x="184" y="320" width="12" height="40" rx="4"/>
+   <circle class="tree-leaf" cx="177" cy="312" r="16"/>
+   <circle class="tree-leaf" cx="203" cy="312" r="16"/>
+   <circle class="tree-leaf-hi" cx="190" cy="296" r="20"/>
+
+   <!-- Tree 3 (Between 118 & KL Tower) -->
+   <rect class="tree-trunk" x="412" y="316" width="14" height="44" rx="4"/>
+   <circle class="tree-leaf" cx="404" cy="306" r="18"/>
+   <circle class="tree-leaf" cx="434" cy="306" r="18"/>
+   <circle class="tree-leaf-hi" cx="419" cy="288" r="22"/>
+
+   <!-- Tree 4 (Between KL Tower & KLCC) -->
+   <rect class="tree-trunk" x="614" y="318" width="14" height="42" rx="4"/>
+   <circle class="tree-leaf" cx="606" cy="308" r="18"/>
+   <circle class="tree-leaf" cx="636" cy="308" r="18"/>
+   <circle class="tree-leaf-hi" cx="621" cy="290" r="22"/>
+
+   <!-- Tree 5 (Between KLCC & TRX) -->
+   <rect class="tree-trunk" x="954" y="316" width="14" height="44" rx="4"/>
+   <circle class="tree-leaf" cx="946" cy="306" r="19"/>
+   <circle class="tree-leaf" cx="976" cy="306" r="19"/>
+   <circle class="tree-leaf-hi" cx="961" cy="288" r="23"/>
+
+   <!-- Tree 6 (Right of TRX) -->
+   <rect class="tree-trunk" x="1176" y="320" width="12" height="40" rx="4"/>
+   <circle class="tree-leaf" cx="1169" cy="312" r="16"/>
+   <circle class="tree-leaf" cx="1195" cy="312" r="16"/>
+   <circle class="tree-leaf-hi" cx="1182" cy="296" r="20"/>
+
+   <!-- Tree 7 (Far right) -->
+   <rect class="tree-trunk" x="1376" y="316" width="14" height="44" rx="4"/>
+   <circle class="tree-leaf" cx="1368" cy="306" r="19"/>
+   <circle class="tree-leaf" cx="1398" cy="306" r="19"/>
+   <circle class="tree-leaf-hi" cx="1383" cy="288" r="23"/>
+  </g>
+ </svg>
+</div>
 <div class="xp" id="xp"><i id="xpbar"></i></div>
 
 <!-- Top-right controls: Sort It Right Reset + Language switcher -->
 <div class="top-controls" id="topControls">
  <button class="lang-btn reset-top-btn" id="sortResetBtn" type="button" style="display:none" data-i18n="sort.reset" data-i18n-aria="sort.resetAria" aria-label="Reset Sort It Right progress">↺ RESET</button>
+ <button class="lang-btn icon-top-btn" id="themeBtn" type="button" aria-pressed="false" data-i18n-aria="theme.toggleAria" aria-label="Toggle Night City Dark Mode" title="Night City Dark Mode">🌙</button>
  <button class="lang-btn audio-top-btn" id="settingsBtn" type="button" data-i18n-aria="audio.settingsAria" aria-label="Audio Settings" title="Audio Settings">🔊</button>
  <div class="lang" id="lang">
   <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-aria="lang.label" aria-label="Language"><span id="langCode">ENG</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -71,8 +282,8 @@
  <div class="panel">
   <p class="reg-sub" data-i18n="reg.sub">Enter your name and phone number to play and join the leaderboard!</p>
   <div class="reg-fields">
-   <input id="regName" maxlength="24" autocomplete="name" placeholder="Your name" aria-label="Player name" data-i18n-placeholder="reg.namePh" data-i18n-aria="reg.nameAria">
-   <input id="regPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="Phone number (e.g. 012-3456789)" aria-label="Phone number" data-i18n-placeholder="reg.phonePh" data-i18n-aria="reg.phoneAria">
+   <input id="regName" maxlength="24" autocomplete="off" placeholder="Your name" aria-label="Player name" data-i18n-placeholder="reg.namePh" data-i18n-aria="reg.nameAria">
+   <input id="regPhone" type="tel" maxlength="20" autocomplete="off" placeholder="Phone number (e.g. 012-3456789)" aria-label="Phone number" data-i18n-placeholder="reg.phonePh" data-i18n-aria="reg.phoneAria">
   </div>
   <div class="err" id="regErr" role="alert"></div>
   <button class="btn" id="regStart" type="button" data-i18n="name.start">START</button>
@@ -209,6 +420,10 @@
    <button class="lb-icon-btn lb-close-btn" id="settingsClose" type="button" data-i18n-aria="adm.close" aria-label="Close">✕</button>
   </div>
   <div class="audio-controls-box">
+   <label class="audio-toggle-row">
+    <span data-i18n="theme.darkMode">🌙 Night City Dark Mode</span>
+    <span class="sw"><input type="checkbox" id="setDarkMode"><i class="sw-track"></i></span>
+   </label>
    <label class="audio-toggle-row">
     <span data-i18n="audio.masterSfx">Sound Effects (60s Mode)</span>
     <span class="sw"><input type="checkbox" id="setSoundOn"><i class="sw-track"></i></span>
