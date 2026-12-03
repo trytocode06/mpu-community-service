@@ -1,116 +1,86 @@
-/**
- * Quiz It Right — Main Application Entry Point
- */
+"use strict";
+/* Button wiring for every screen */
+$("#mainPlay").onclick=function(){show("s-modes")};
+$("#cardQuiz").onclick=function(){show("s-home")};
+$("#cardSort").onclick=openMap;
+$("#modesBack").onclick=function(){show("s-menu")};
+$("#hubBack").onclick=function(){clearPlayerInfo();show("s-modes")};
+$("#mapBack").onclick=function(){show("s-modes")};
+$("#mapBtn").onclick=openMap;
+$("#popNext").onclick=function(){$("#pop").classList.remove("on");openMap()};
+$("#retry").onclick=function(){ST.lives=MAX_LIVES;startStage(ST.stage)}; // retry the stage you lost, progress kept
+$("#overMap").onclick=function(){ST.lives=MAX_LIVES;openMap()}; // back to the Sort It Right map, lives refilled
+$("#overMenu").onclick=function(){ST.lives=MAX_LIVES;show("s-menu")}; // progress kept, lives refilled
+$("#winAgain").onclick=function(){resetRun();openMap()};
+$("#winMenu").onclick=function(){ST.lives=MAX_LIVES;show("s-menu")};
 
-import { initI18n, setLang, getLang } from "./i18n.js";
-import { showScreen, showToast } from "./ui.js";
-import { setQuizMode, startQuiz, nextQuestion, rerenderActiveQuizIfOpen, cleanupQuiz } from "./quiz.js";
-import { initSortGame } from "./sort.js";
-import { initIntro } from "./intro.js";
-import { renderAdmin } from "./admin.js";
+/* ---- Sort It Right top-right Reset button (next to ENG) ---- */
+$("#sortResetBtn").onclick=function(){
+ if(!sortResetArmed){
+  sortResetArmed=true;
+  this.classList.add("armed");
+  setT(this,"sort.resetConfirm");
+  sortResetTimer=setTimeout(disarmSortReset,3000);
+  return;
+ }
+ disarmSortReset();
+ resetRun();
+ openMap();
+};
 
-document.addEventListener("DOMContentLoaded", () => {
-  initI18n();
-  initIntro();
-  initSortGame();
-  renderAdmin();
+/* ---- Quiz It Right & 60-Second Mode wiring ---- */
+$("#playQuiz").onclick=function(){clearPlayerInfo();S.gm="quiz";newRound()};
+$("#playTimed").onclick=openTimedReg;
+$("#regStart").onclick=submitTimedReg;
+$("#regBack").onclick=function(){clearPlayerInfo();show("s-home")};
+$("#regName").addEventListener("keydown",function(e){if(e.key==="Enter")$("#regPhone").focus()});
+$("#regPhone").addEventListener("keydown",function(e){if(e.key==="Enter")submitTimedReg()});
+$("#restartBtn").onclick=newRound;
+$("#quitBtn").onclick=quitRound;
+$("#again").onclick=newRound;
+$("#newPlayer").onclick=openTimedReg;
+$("#home").onclick=function(){resetQuizState();clearPlayerInfo();show("s-home")};
 
-  // Top nav pills
-  document.querySelectorAll(".nav-pill").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      cleanupQuiz();
-      const target = pill.dataset.nav;
-      if (target === "admin") renderAdmin();
-      showScreen(target);
-    });
-  });
+/* ---- Leaderboard Modal (60-Second Mode only) ---- */
+$("#menuLbBtn").onclick=openLeaderboard;
+$("#lbHome").onclick=openLeaderboard;
+$("#lb2").onclick=openLeaderboard;
+$("#lbGearBtn").onclick=toggleLeaderboardPhones;
+$("#lbCloseBtn").onclick=closeLeaderboard;
+$("#lbModal").onclick=function(e){if(e.target===this)closeLeaderboard()};
 
-  // Brand logo returns to Intro screen
-  document.getElementById("brand-home-btn")?.addEventListener("click", () => {
-    cleanupQuiz();
-    showScreen("intro");
-  });
+/* ---- Admin ---- */
+$("#adminBtn").onclick=function(){$("#admLogin").style.display="block";$("#admPanel").style.display="none";$("#admPw").value="";setT($("#admErr"),null);$("#adm").classList.add("on");if(typeof playDrop==="function")playDrop($("#adm .panel"),false);$("#admPw").focus()};
+$("#admGo").onclick=admTry;
+$("#admPw").addEventListener("keydown",function(e){if(e.key==="Enter")admTry()});
+$("#admX1").onclick=admClose;$("#admX2").onclick=admClose;
+$("#admSortReset").onclick=function(){ // two taps to confirm, then wipe saved Sort It Right progress
+ if(!armedSort){armedSort=true;setT(this,"adm.confirm");return}
+ resetRun();admSortInfo();
+};
+$("#admClear").onclick=async function(){
+ if(!armed){armed=true;setT(this,"adm.confirm");return}
+ await save(admGm,[]);admList();
+};
 
-  // Back to Home from Quiz Setup
-  document.getElementById("back-to-intro-btn")?.addEventListener("click", () => {
-    cleanupQuiz();
-    showScreen("intro");
-  });
+/* ---- Info box & Canva slides (?) modals ---- */
+function openModal(id){
+ var m=$(id);
+ m.classList.add("on");
+ if(typeof playDrop==="function")playDrop(m.querySelector(".panel"),false);
+}
+function closeModal(id){
+ $(id).classList.remove("on");
+}
 
-  // Language switcher
-  document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setLang(btn.dataset.lang);
-      rerenderActiveQuizIfOpen();
-      initSortGame();
-      renderAdmin();
-      showToast(getLang() === "ms" ? "Bahasa ditukar ke Bahasa Melayu" : "Language switched to English");
-    });
-  });
+$("#infoBtn").onclick=function(){openModal("#infoModal")};
+$("#infoClose").onclick=function(){closeModal("#infoModal")};
+$("#infoModal").onclick=function(e){if(e.target===this)closeModal("#infoModal")};
 
-  // Mode selection cards on Start screen
-  const modeCards = document.querySelectorAll(".mode-card");
-  modeCards.forEach((card) => {
-    card.addEventListener("click", () => {
-      modeCards.forEach((c) => {
-        c.classList.remove("selected");
-        c.setAttribute("aria-pressed", "false");
-      });
-      card.classList.add("selected");
-      card.setAttribute("aria-pressed", "true");
-      setQuizMode(card.dataset.mode);
-    });
-  });
+$("#slidesBtn").onclick=function(){openModal("#slidesModal")};
+$("#slidesClose").onclick=function(){closeModal("#slidesModal")};
+$("#slidesModal").onclick=function(e){if(e.target===this)closeModal("#slidesModal")};
 
-  // Start Quiz button (launches immediately without name entry)
-  document.getElementById("start-quiz-btn")?.addEventListener("click", () => {
-    showScreen("quiz");
-    startQuiz();
-  });
-
-  // Secondary buttons on Start screen
-  document.getElementById("goto-sort-from-start")?.addEventListener("click", () => {
-    initSortGame();
-    showScreen("sort");
-  });
-
-  document.getElementById("goto-guide-from-start")?.addEventListener("click", () => {
-    showScreen("guide");
-  });
-
-  // Quiz controls
-  document.getElementById("next-question-btn")?.addEventListener("click", () => {
-    nextQuestion();
-  });
-
-  document.getElementById("quit-quiz-btn")?.addEventListener("click", () => {
-    cleanupQuiz();
-    showScreen("start");
-  });
-
-  // Summary screen actions
-  document.getElementById("play-again-btn")?.addEventListener("click", () => {
-    cleanupQuiz();
-    showScreen("quiz");
-    startQuiz();
-  });
-
-  document.getElementById("back-start-btn")?.addEventListener("click", () => {
-    cleanupQuiz();
-    showScreen("start");
-  });
-
-  // Sort screen back button
-  document.getElementById("sort-back-btn")?.addEventListener("click", () => {
-    showScreen("start");
-  });
-
-  // Guide screen buttons
-  document.getElementById("guide-start-quiz-btn")?.addEventListener("click", () => {
-    showScreen("start");
-  });
-
-  document.getElementById("guide-back-btn")?.addEventListener("click", () => {
-    showScreen("intro");
-  });
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){closeModal("#infoModal");closeModal("#slidesModal");closeLeaderboard()}
 });

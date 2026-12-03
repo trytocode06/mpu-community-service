@@ -2,13 +2,29 @@
 /* Shared helpers: screens, animations, bin and medal drawings, leaderboard rows, confetti */
 var $=function(s){return document.querySelector(s)};
 var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+var sortResetArmed=false,sortResetTimer=null;
+
+function disarmSortReset(){
+ sortResetArmed=false;
+ if(sortResetTimer){clearTimeout(sortResetTimer);sortResetTimer=null}
+ var btn=$("#sortResetBtn");
+ if(btn){btn.classList.remove("armed");setT(btn,"sort.reset")}
+}
+
 /* ---- helpers ---- */
 function show(id){
  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
- document.body.classList.toggle("on-menu",id==="s-menu");
- $("#xp").classList.toggle("on",id==="s-game"&&S.gm==="quiz");
- var playing=id==="s-game"||id==="s-sort";$("#adminBtn").style.display=playing?"none":"block";
- $("#lang").style.display=playing?"none":"";if(playing)closeLang(false); // no language switching mid-game
+ $("#xp").classList.toggle("on",id==="s-game");
+ var playing=id==="s-game"||id==="s-sort";
+ $("#adminBtn").style.display=playing?"none":"block";
+ $("#lang").style.display=playing?"none":"";
+ if(playing)closeLang(false); // no language switching mid-game
+ var inSort=id==="s-map"||id==="s-over"||id==="s-win";
+ var rbtn=$("#sortResetBtn");
+ if(rbtn){
+  rbtn.style.display=inSort?"flex":"none";
+  if(!inSort)disarmSortReset();
+ }
  scrollTo(0,0);
  if(typeof playDrop==="function")playDrop(document.getElementById(id),false);
 }
@@ -37,17 +53,30 @@ function medal(i){
   '<circle cx="17" cy="28" r="13" fill="'+c+'" stroke="#1b1f3b" stroke-width="3"/><circle cx="17" cy="28" r="8.5" fill="none" stroke="#1b1f3b" stroke-opacity=".35" stroke-width="2"/>'+
   '<text x="17" y="33" text-anchor="middle" font-size="14" font-weight="700" font-family="Fredoka,sans-serif" fill="#1b1f3b">'+(i+1)+'</text></svg>';
 }
-/* shared row renderer (leaderboard screen + in-game list); ranks 4+ are plain black numbers */
-function renderRows(el,data,me,compact){
+/* shared row renderer (leaderboard modal + in-game compact list)
+   showPhones (boolean): only reveals stored phone numbers when explicitly toggled on */
+function renderRows(el,data,meKey,compact,showPhones){
  el.innerHTML="";
  if(!data.length){el.innerHTML=tSpan("board.empty","empty");return}
  data.forEach(function(e,i){
-  var r=document.createElement("div");r.className="row"+(compact?" c":"")+(me&&e.name.toLowerCase()===me?" me":"");
-  var rk=document.createElement("div");rk.className="rk";if(i<3)rk.innerHTML=medal(i);else rk.textContent=i+1;
+  var entryKey=(e.name||"").toLowerCase()+"|"+(e.phone||"");
+  var isMe=meKey&&(entryKey===meKey||(e.name||"").toLowerCase()===meKey);
+  var r=document.createElement("div");
+  r.className="row"+(compact?" c":" lb-row")+(isMe?" me":"");
+  var rk=document.createElement("div");rk.className="rk";
+  if(i<3)rk.innerHTML=medal(i);else rk.textContent=i+1;
+
+  var nmWrap=document.createElement("div");nmWrap.className="nm-wrap";
   var nm=document.createElement("div");nm.className="nm";nm.textContent=e.name;
-  var sc=document.createElement("div");sc.textContent=e.score+" 🪙";
-  r.appendChild(rk);r.appendChild(nm);r.appendChild(sc);
-  if(!compact){var tm=document.createElement("div");tm.textContent=(e.time/1000).toFixed(1)+"s";r.appendChild(tm)}
+  nmWrap.appendChild(nm);
+  if(showPhones&&!compact){
+   var ph=document.createElement("div");ph.className="ph";
+   ph.textContent=e.phone?("📞 "+e.phone):("📞 "+t("lb.noPhone"));
+   nmWrap.appendChild(ph);
+  }
+
+  var sc=document.createElement("div");sc.className="sc";sc.textContent=e.score+" 🪙";
+  r.appendChild(rk);r.appendChild(nmWrap);r.appendChild(sc);
   el.appendChild(r);
  });
 }

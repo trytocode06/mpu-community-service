@@ -1,6 +1,6 @@
 "use strict";
 /* Saving: shared artifact storage -> localStorage -> memory */
-var KEY={quiz:"rr:board",unl:"rr:board:u"},memStore={};
+var KEY={quiz:"rr:board",timed:"rr:board:t"},memStore={};
 /* ---- storage: shared -> localStorage -> memory ---- */
 function store(){
  try{if(window.storage&&typeof window.storage.get==="function")return"shared"}catch(e){}

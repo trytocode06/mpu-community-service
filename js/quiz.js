@@ -1,371 +1,292 @@
-/**
- * Quiz It Right — Core Quiz Engine (Standard, 60-Second Mode, & Eco Champion)
- */
+"use strict";
+/* Quiz It Right: Normal Quiz Mode (10 items, no name/phone, no leaderboard) and 60-Second Timed Mode (name+phone + leaderboard) */
+/* gm = game mode: "quiz" (10 items) or "timed" (60-second countdown) */
+var TIMED_SECONDS=60;
+var S={gm:"quiz",playerName:"",playerPhone:"",score:0,streak:0,best:0,mistakes:0,correct:0,idx:0,t0:0,timeLeft:TIMED_SECONDS,tick:null,sel:false,queue:[],deck:[],cur:null,nxt:null,last:null,over:false,runId:0};
+var lbShowPhones=false;
 
-import { QUESTIONS, MODES, POINTS_PER_QUESTION, TIMED_MODE_DURATION } from "./data.js";
-import { t, getLang } from "./i18n.js";
-
-let currentMode = "standard";
-let activeQuestions = [];
-let currentIndex = 0;
-let score = 0;
-let answeredCurrent = false;
-let userAnswers = [];
-
-let timerInterval = null;
-let secondsLeft = TIMED_MODE_DURATION;
-
-function shuffle(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+/* ---- Full state reset: guarantees zero leftover gameplay state between runs ---- */
+function resetQuizState(){
+ clearInterval(S.tick);S.tick=null;
+ S.score=0;S.streak=0;S.best=0;S.mistakes=0;S.correct=0;S.idx=0;
+ S.t0=0;S.timeLeft=TIMED_SECONDS;S.sel=false;S.over=false;
+ S.queue=[];S.deck=[];S.cur=null;S.nxt=null;S.last=null;
+ document.querySelectorAll(".item.ghost,.pop").forEach(function(el){el.remove()});
+ document.querySelectorAll(".bin.over").forEach(function(el){el.classList.remove("over")});
+ var curEl=$("#cur");if(curEl)curEl.classList.remove("sel","drag");
+ var hintEl=$("#hint");if(hintEl){hintEl.classList.remove("show");hintEl.innerHTML=""}
+ var xpEl=$("#xpbar");if(xpEl)xpEl.style.width="0";
+ var tp=$("#timerPill");if(tp)tp.classList.remove("urgent");
 }
 
-export function setQuizMode(mode) {
-  if (MODES[mode]) {
-    currentMode = mode;
-  }
+function clearPlayerInfo(){
+ S.playerName="";S.playerPhone="";
 }
 
-export function getQuizMode() {
-  return currentMode;
+/* ---- 60-Second Mode Player Registration (name + phone number) ---- */
+function openTimedReg(){
+ S.gm="timed";
+ $("#regName").value="";
+ $("#regPhone").value="";
+ setT($("#regErr"),null);
+ show("s-reg");
+ $("#regName").focus();
 }
 
-function isTimedMode() {
-  return currentMode === "timed";
+function submitTimedReg(){
+ var name=$("#regName").value.trim();
+ var phone=$("#regPhone").value.trim();
+ var digits=phone.replace(/\D/g,"");
+ if(name.length<2||name.length>24){
+  setT($("#regErr"),"reg.errName");$("#regName").focus();return;
+ }
+ if(!/^[+\d\s\-()]+$/.test(phone)||digits.length<7||digits.length>15){
+  setT($("#regErr"),"reg.errPhone");$("#regPhone").focus();return;
+ }
+ setT($("#regErr"),null);
+ S.playerName=name;
+ S.playerPhone=phone;
+ newRound();
 }
 
-function stopTimer() {
-  if (timerInterval !== null) {
-    clearInterval(timerInterval);
-    timerInterval = null;
+/* Shuffled deck picker for 60-Second Mode: cycles through all TIMED_ITEMS and never repeats back-to-back */
+function pickTimed(){
+ if(!S.deck.length){
+  S.deck=shuffle(TIMED_ITEMS.slice());
+  if(S.last&&S.deck.length>1&&S.deck[0]===S.last){
+   var swapIdx=1+Math.floor(Math.random()*(S.deck.length-1));
+   var tmp=S.deck[0];S.deck[0]=S.deck[swapIdx];S.deck[swapIdx]=tmp;
   }
+ }
+ var it=S.deck.shift();
+ S.last=it;
+ return it;
 }
 
-export function cleanupQuiz() {
-  stopTimer();
+/* ---- flow: hub -> (reg if timed) -> game -> results ---- */
+function newRound(){
+ resetQuizState();
+ S.runId++;
+ if(S.gm==="quiz"){
+  S.queue=shuffle(ITEMS.slice());
+  S.cur=S.queue.shift();
+  S.nxt=S.queue.shift();
+ }else{
+  S.cur=pickTimed();
+  S.nxt=pickTimed();
+ }
+ $("#lifeBox").style.display=S.gm==="timed"?"block":"none";
+ // Leaderboard is for 60-Second Mode only
+ var mini=$("#miniBox");
+ if(mini)mini.style.display=S.gm==="timed"?"":"none";
+ $("#xpbar").style.width=S.gm==="timed"?"100%":"0";
+ draw();hud();show("s-game");
+ S.t0=performance.now();
+ if(S.gm==="timed"){
+  S.timeLeft=TIMED_SECONDS;
+  $("#timer").textContent=TIMED_SECONDS.toFixed(1);
+  S.tick=setInterval(function(){
+   if(S.over)return;
+   var elapsed=(performance.now()-S.t0)/1000;
+   S.timeLeft=Math.max(0,TIMED_SECONDS-elapsed);
+   $("#timer").textContent=S.timeLeft.toFixed(1);
+   $("#xpbar").style.width=((S.timeLeft/TIMED_SECONDS)*100)+"%";
+   $("#timerPill").classList.toggle("urgent",S.timeLeft<=10&&S.timeLeft>0);
+   if(S.timeLeft<=0){
+    $("#timer").textContent="0.0";
+    $("#xpbar").style.width="0";
+    onRoundComplete();
+   }
+  },100);
+  load("timed").then(function(d){renderRows($("#miniList"),sortBoard(d).slice(0,10),"",true,false)});
+ }else{
+  $("#timer").textContent="0.0";
+  S.tick=setInterval(function(){
+   if(S.over)return;
+   $("#timer").textContent=((performance.now()-S.t0)/1000).toFixed(1);
+  },100);
+ }
 }
 
-function formatTime(totalSeconds) {
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = totalSeconds % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+function draw(){
+ if(!S.cur)return;
+ setT($("#curName"),"item."+S.cur.n);
+ $("#cur").innerHTML="<b>"+S.cur.e+"</b>";
+ anim($("#cur"),"pin");
+ $("#nextc").innerHTML="<b>"+(S.nxt?S.nxt.e:"🏁")+"</b>";
+ select(false);
+}
+function advance(){
+ S.idx++;
+ S.cur=S.nxt;
+ S.nxt=S.gm==="timed"?pickTimed():(S.queue.shift()||null);
+ draw();
+}
+function mult(){return Math.min(1+Math.floor(S.streak/3),5)} // timed: x2 after 3 in a row, x3 after 6... max x5
+function hud(){
+ $("#score").textContent=fmt(S.score);
+ if(S.gm==="timed")$("#lifeBox").textContent="🔥 x"+mult();
+}
+function select(v){S.sel=v;$("#cur").classList.toggle("sel",v)}
+
+/* BACK during a round: stop the clock, wipe all round state, and return to the Quiz It Right hub. */
+function quitRound(){
+ resetQuizState();
+ clearPlayerInfo();
+ S.over=true;
+ show("s-home");
 }
 
-function updateTimerUI() {
-  const wrap = document.getElementById("quiz-timer-wrap");
-  const textEl = document.getElementById("quiz-timer-text");
-  const fillEl = document.getElementById("quiz-timer-fill");
-  if (!wrap || !textEl || !fillEl) return;
-
-  if (!isTimedMode()) {
-    wrap.classList.add("hidden");
-    return;
+/* Called once per drop (drag or tap).
+   Quiz: 10/15/20/25 streak ladder, -5 wrong (item stays so player can retry the missed question, or press RESTART).
+   60-Second Timed: 10 x multiplier, -5 wrong + streak reset (game ends only when timer reaches 0). */
+function onItemDropped(item,bin){
+ if(S.over||!item)return;
+ var binEl=document.querySelector('.bin[data-bin="'+bin+'"]'),hint=$("#hint");
+ if(item.b===bin){
+  var pts,m=mult();
+  if(S.gm==="quiz"){S.streak++;pts=Math.min(10+(S.streak-1)*5,25)}else{pts=10*m;S.streak++}
+  S.best=Math.max(S.best,S.streak);S.score+=pts;S.correct++;
+  anim(binEl,"bounce");pop(binEl,"+"+pts+(S.gm==="timed"?(m>1?" x"+m:""):(S.streak>1?" 🔥":" 🪙")));
+  hint.classList.remove("show");
+  if(S.gm==="quiz"){
+   $("#xpbar").style.width=(S.correct*10)+"%";
+   if(S.correct===10){hud();return onRoundComplete()}
   }
-
-  wrap.classList.remove("hidden");
-  textEl.textContent = formatTime(secondsLeft);
-
-  const pct = Math.max(0, Math.min(100, (secondsLeft / TIMED_MODE_DURATION) * 100));
-  fillEl.style.width = `${pct}%`;
-
-  textEl.classList.remove("warning", "danger");
-  fillEl.classList.remove("warning", "danger");
-
-  if (secondsLeft <= 10) {
-    textEl.classList.add("danger");
-    fillEl.classList.add("danger");
-  } else if (secondsLeft <= 20) {
-    textEl.classList.add("warning");
-    fillEl.classList.add("warning");
-  }
+  advance();
+ }else{
+  S.score=Math.max(0,S.score-5);S.streak=0;S.mistakes++;
+  anim(binEl,"shake");pop(binEl,"-5","#ff8a8a");
+  hint.innerHTML="💡 "+tSpan("hint."+item.n)+(S.gm==="quiz"?" — "+tSpan("game.tryAgain"):"");
+  hint.classList.add("show");
+  select(false);
+ }
+ hud();
 }
 
-function startTimer() {
-  stopTimer();
-  secondsLeft = TIMED_MODE_DURATION;
-  updateTimerUI();
+/* Save 60-Second Mode run (with name + phone) to leaderboard, show results, and reset gameplay state. */
+async function onRoundComplete(){
+ if(S.over)return;
+ S.over=true;
+ clearInterval(S.tick);S.tick=null;
+ document.querySelectorAll(".item.ghost").forEach(function(el){el.remove()});
+ document.querySelectorAll(".bin.over").forEach(function(el){el.classList.remove("over")});
+ $("#cur").classList.remove("sel","drag");
+ $("#timerPill").classList.remove("urgent");
 
-  timerInterval = setInterval(() => {
-    secondsLeft -= 1;
-    if (secondsLeft <= 0) {
-      secondsLeft = 0;
-      updateTimerUI();
-      stopTimer();
-      finishQuiz(true);
-      return;
-    }
-    updateTimerUI();
-  }, 1000);
+ var quiz=S.gm==="quiz";
+ var ms=quiz?(performance.now()-S.t0):(TIMED_SECONDS*1000);
+ var bonus=0;
+ if(quiz&&S.mistakes===0){bonus=50;S.score+=bonus}
+ var finalScore=S.score,finalCorrect=S.correct,finalBest=S.best;
+
+ setT($("#rTitle"),quiz?"res.done":"res.timeUp");
+ $("#rScore").textContent=finalScore;
+ $("#rCorrect").textContent=quiz?(finalCorrect+"/10"):finalCorrect;
+ $("#rTime").textContent=(ms/1000).toFixed(1)+"s";
+ setT($("#rL4"),quiz?"res.bonus":"res.streak");
+ $("#rX").textContent=quiz?("+"+bonus):("🔥 "+finalBest);
+
+ // Leaderboard & Next Player controls apply to 60-Second Mode only
+ $("#lb2").style.display=quiz?"none":"";
+ $("#newPlayer").style.display=quiz?"none":"";
+
+ if(!quiz){
+  var pName=S.playerName||t("board.player");
+  var pPhone=S.playerPhone||"";
+  var boardData=await load("timed");
+  var normName=pName.toLowerCase(),normPhone=pPhone.replace(/\D/g,"");
+  var existing=boardData.filter(function(e){
+   return (e.name||"").toLowerCase()===normName&&((e.phone||"").replace(/\D/g,"")===normPhone);
+  })[0];
+  var target;
+  if(!existing){
+   target={name:pName,phone:pPhone,score:finalScore,time:ms};
+   boardData.push(target);
+  }else{
+   if(finalScore>existing.score||(finalScore===existing.score&&ms<existing.time)){
+    existing.score=finalScore;existing.time=ms;
+   }
+   existing.name=pName;existing.phone=pPhone;
+   target=existing;
+  }
+  sortBoard(boardData);
+  await save("timed",boardData);
+  var pos=boardData.indexOf(target);
+  if(pos>=0)setT($("#rRank"),"res.rank",{n:pos+1});else setT($("#rRank"),null);
+ }else{
+  setT($("#rRank"),null);
+ }
+
+ // Reset all in-round state so zero leftover data remains for the next session
+ resetQuizState();
+ S.over=true;
+
+ show("s-result");confetti();
 }
 
-export function startQuiz() {
-  stopTimer();
-  const modeCfg = MODES[currentMode] || MODES.standard;
-  const shuffled = shuffle(QUESTIONS);
-
-  if (isTimedMode()) {
-    activeQuestions = shuffled;
-  } else {
-    activeQuestions = shuffled.slice(0, modeCfg.count);
+/* ---- drag (mouse + touch) and tap-then-tap-bin on the current item ---- */
+(function(){
+ var el=$("#cur");
+ el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!S.over)select(!S.sel)}});
+ el.addEventListener("pointerdown",function(e){
+  e.preventDefault();if(S.over||!S.cur)return;
+  var sx=e.clientX,sy=e.clientY,ghost=null,moved=false;
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  function binAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest(".bin"):null}
+  function mv(ev){
+   if(S.over){if(ghost){ghost.remove();ghost=null}el.classList.remove("drag");return}
+   if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
+   if(!moved){moved=true;ghost=el.cloneNode(true);ghost.removeAttribute("id");ghost.className="item ghost";document.body.appendChild(ghost);el.classList.add("drag")}
+   ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+   var b=binAt(ev.clientX,ev.clientY);document.querySelectorAll(".bin").forEach(function(x){x.classList.toggle("over",x===b)});
   }
-
-  currentIndex = 0;
-  score = 0;
-  answeredCurrent = false;
-  userAnswers = [];
-
-  if (isTimedMode()) {
-    startTimer();
-  } else {
-    updateTimerUI();
+  function up(ev){
+   el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
+   document.querySelectorAll(".bin").forEach(function(x){x.classList.remove("over")});
+   if(ghost){ghost.remove();ghost=null}
+   el.classList.remove("drag");
+   if(S.over)return;
+   if(!moved){select(!S.sel);return}
+   var b=binAt(ev.clientX,ev.clientY);
+   if(b&&ev.type==="pointerup")onItemDropped(S.cur,b.dataset.bin);
   }
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+ });
+ Object.keys(BINS).forEach(function(k){
+  var d=document.createElement("div");d.className="bin";d.dataset.bin=k;d.setAttribute("role","button");d.tabIndex=0;
+  d.innerHTML=binSVG(k)+tSpan("bin."+k);
+  d.addEventListener("click",function(){if(S.sel&&!S.over)onItemDropped(S.cur,k)});
+  d.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&S.sel&&!S.over){e.preventDefault();onItemDropped(S.cur,k)}});
+  $("#bins").appendChild(d);
+ });
+})();
 
-  renderQuestion();
+/* ---- Leaderboard Modal (60-Second Mode only, privacy-first with gear toggle) ---- */
+async function renderLeaderboardModal(){
+ var data=sortBoard(await load("timed"));
+ var meKey=S.playerName?(S.playerName.toLowerCase()+"|"+(S.playerPhone||"")):"";
+ renderRows($("#lbList"),data,meKey,false,lbShowPhones);
+ $("#lbGearBtn").classList.toggle("active",lbShowPhones);
+ $("#lbGearBtn").setAttribute("aria-pressed",lbShowPhones?"true":"false");
+ $("#lbPhoneBadge").style.display=lbShowPhones?"inline-block":"none";
+ setT($("#bcap"),store()==="shared"?"board.shared":"board.local");
 }
 
-export function renderQuestion() {
-  const lang = getLang();
-  const q = activeQuestions[currentIndex];
-  if (!q) return;
-
-  answeredCurrent = false;
-
-  const total = activeQuestions.length;
-  const counterEl = document.getElementById("quiz-counter");
-  const scoreEl = document.getElementById("quiz-live-score");
-  const fillEl = document.getElementById("quiz-progress-fill");
-  const catEl = document.getElementById("question-category");
-  const qEl = document.getElementById("question-text");
-  const optionsEl = document.getElementById("options-container");
-  const feedbackBox = document.getElementById("feedback-box");
-  const nextBtn = document.getElementById("next-question-btn");
-
-  const currentPoints = score * POINTS_PER_QUESTION;
-
-  if (isTimedMode()) {
-    counterEl.textContent =
-      lang === "ms"
-        ? `Soalan ${currentIndex + 1} · ${t("timedModeTag")}`
-        : `Question ${currentIndex + 1} · ${t("timedModeTag")}`;
-    const timePct = Math.max(0, Math.min(100, (secondsLeft / TIMED_MODE_DURATION) * 100));
-    fillEl.style.width = `${timePct}%`;
-  } else {
-    counterEl.textContent =
-      lang === "ms"
-        ? `Soalan ${currentIndex + 1} / ${total}`
-        : `Question ${currentIndex + 1} / ${total}`;
-    fillEl.style.width = `${((currentIndex + 1) / total) * 100}%`;
-  }
-
-  scoreEl.textContent =
-    lang === "ms"
-      ? `Markah: ${currentPoints} mata`
-      : `Score: ${currentPoints} pts`;
-
-  catEl.textContent = q.category[lang] || q.category.en;
-  qEl.textContent = q.question[lang] || q.question.en;
-
-  feedbackBox.classList.add("hidden");
-  nextBtn.classList.add("hidden");
-
-  optionsEl.innerHTML = "";
-  const letters = ["A", "B", "C", "D"];
-  const opts = q.options[lang] || q.options.en;
-
-  opts.forEach((optText, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "option-btn";
-    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
-    btn.addEventListener("click", () => handleSelectOption(idx));
-    optionsEl.appendChild(btn);
-  });
+async function openLeaderboard(){
+ lbShowPhones=false; // default privacy: phone numbers always hidden on open
+ await renderLeaderboardModal();
+ var m=$("#lbModal");
+ m.classList.add("on");
+ if(typeof playDrop==="function")playDrop(m.querySelector(".panel"),false);
 }
 
-function handleSelectOption(selectedIndex) {
-  if (answeredCurrent) return;
-  answeredCurrent = true;
-
-  const lang = getLang();
-  const q = activeQuestions[currentIndex];
-  const isCorrect = selectedIndex === q.answer;
-
-  if (isCorrect) {
-    score += 1;
-  }
-
-  userAnswers.push({
-    question: q,
-    selectedIndex,
-    isCorrect
-  });
-
-  const currentPoints = score * POINTS_PER_QUESTION;
-  document.getElementById("quiz-live-score").textContent =
-    lang === "ms"
-      ? `Markah: ${currentPoints} mata`
-      : `Score: ${currentPoints} pts`;
-
-  const optionBtns = document.querySelectorAll("#options-container .option-btn");
-  optionBtns.forEach((btn, idx) => {
-    btn.disabled = true;
-    if (idx === q.answer) {
-      btn.classList.add("correct");
-    } else if (idx === selectedIndex && !isCorrect) {
-      btn.classList.add("wrong");
-    }
-  });
-
-  const feedbackBox = document.getElementById("feedback-box");
-  const feedbackIcon = document.getElementById("feedback-icon");
-  const feedbackTitle = document.getElementById("feedback-title");
-  const feedbackExp = document.getElementById("feedback-explanation");
-
-  feedbackBox.classList.remove("hidden", "is-wrong");
-  if (isCorrect) {
-    feedbackIcon.textContent = "✅";
-    feedbackTitle.textContent =
-      lang === "ms"
-        ? `Betul! (+${POINTS_PER_QUESTION} mata)`
-        : `Correct! (+${POINTS_PER_QUESTION} pts)`;
-  } else {
-    feedbackBox.classList.add("is-wrong");
-    feedbackIcon.textContent = "💡";
-    feedbackTitle.textContent =
-      lang === "ms" ? "Kurang Tepat — Ini Tipnya:" : "Not Quite — Here's Why:";
-  }
-  feedbackExp.textContent = q.explanation[lang] || q.explanation.en;
-
-  const nextBtn = document.getElementById("next-question-btn");
-  nextBtn.classList.remove("hidden");
-
-  if (!isTimedMode() && currentIndex === activeQuestions.length - 1) {
-    nextBtn.textContent = lang === "ms" ? "Lihat Keputusan →" : "See Results →";
-  } else {
-    nextBtn.textContent = lang === "ms" ? "Soalan Seterusnya →" : "Next Question →";
-  }
+function closeLeaderboard(){
+ lbShowPhones=false;
+ $("#lbModal").classList.remove("on");
 }
 
-export function nextQuestion() {
-  if (isTimedMode()) {
-    currentIndex += 1;
-    // If the player completes all 20 questions before 60s expires, reshuffle and continue
-    if (currentIndex >= activeQuestions.length) {
-      activeQuestions = activeQuestions.concat(shuffle(QUESTIONS));
-    }
-    renderQuestion();
-    return;
-  }
-
-  if (currentIndex < activeQuestions.length - 1) {
-    currentIndex += 1;
-    renderQuestion();
-  } else {
-    finishQuiz(false);
-  }
-}
-
-function finishQuiz(timedOut = false) {
-  stopTimer();
-  const lang = getLang();
-  const answeredCount = userAnswers.length;
-  const totalQuestions = isTimedMode() ? answeredCount : activeQuestions.length;
-  const totalPoints = score * POINTS_PER_QUESTION;
-  const maxPoints = totalQuestions * POINTS_PER_QUESTION;
-  const pct = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
-
-  // Switch screen
-  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-  document.getElementById("summary-screen").classList.add("active");
-
-  const titleEl = document.getElementById("summary-title");
-  const subEl = document.getElementById("summary-subtitle");
-  if (titleEl) {
-    titleEl.textContent = timedOut ? t("timeUpTitle") : t("quizCompleteTitle");
-  }
-  if (subEl) {
-    subEl.textContent = isTimedMode() ? t("timedCompleteSub") : t("standardCompleteSub");
-  }
-
-  document.getElementById("summary-score").textContent = `${totalPoints} ${t("pointsUnit")}`;
-
-  const pointsPillEl = document.getElementById("summary-points-pill");
-  if (pointsPillEl) {
-    if (isTimedMode()) {
-      pointsPillEl.textContent = t("pointsBreakdownTimed")
-        .replace("{pts}", String(totalPoints))
-        .replace("{correct}", String(score))
-        .replace("{total}", String(answeredCount));
-    } else {
-      pointsPillEl.textContent = t("pointsBreakdownFixed")
-        .replace("{pts}", String(totalPoints))
-        .replace("{max}", String(maxPoints));
-    }
-  }
-
-  const trophyEl = document.getElementById("summary-trophy");
-  const badgeEl = document.getElementById("summary-badge");
-  if (pct >= 80 && totalQuestions > 0) {
-    trophyEl.textContent = "🏆";
-    badgeEl.textContent = t("badgePerfect");
-  } else if (pct >= 50 && totalQuestions > 0) {
-    trophyEl.textContent = "🌟";
-    badgeEl.textContent = t("badgeGood");
-  } else {
-    trophyEl.textContent = "🌱";
-    badgeEl.textContent = t("badgeTry");
-  }
-
-  const wrongCount = Math.max(0, totalQuestions - score);
-  document.getElementById("summary-breakdown").innerHTML = `
-    <div class="breakdown-stat">
-      <strong>${score}</strong>
-      <span>${lang === "ms" ? "Jawapan Betul" : "Correct Answers"}</span>
-    </div>
-    <div class="breakdown-stat">
-      <strong>${wrongCount}</strong>
-      <span>${lang === "ms" ? "Perlu Semakan" : "To Review"}</span>
-    </div>
-    <div class="breakdown-stat">
-      <strong>${pct}%</strong>
-      <span>${lang === "ms" ? "Ketepatan" : "Accuracy"}</span>
-    </div>
-  `;
-
-  const reviewEl = document.getElementById("summary-review");
-  if (userAnswers.length === 0) {
-    reviewEl.innerHTML = `<div class="review-item"><div class="review-a">${
-      lang === "ms"
-        ? "Tiada soalan sempat dijawab sebelum masa tamat. Cuba lagi!"
-        : "No questions were answered before time ran out. Try again!"
-    }</div></div>`;
-  } else {
-    reviewEl.innerHTML = userAnswers
-      .map((item, i) => {
-        const qText = item.question.question[lang] || item.question.question.en;
-        const opts = item.question.options[lang] || item.question.options.en;
-        const correctText = opts[item.question.answer];
-        const yourText = opts[item.selectedIndex];
-        return `
-          <div class="review-item ${item.isCorrect ? "ok" : "bad"}">
-            <div class="review-q">${i + 1}. ${qText}</div>
-            <div class="review-a">
-              ${item.isCorrect ? "✅" : "❌"} ${lang === "ms" ? "Jawapan anda:" : "Your answer:"} <strong>${yourText}</strong>
-              ${!item.isCorrect ? ` • ${lang === "ms" ? "Jawapan tepat:" : "Correct:"} <strong>${correctText}</strong>` : ""}
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-  }
-}
-
-export function rerenderActiveQuizIfOpen() {
-  if (document.getElementById("quiz-screen").classList.contains("active") && !answeredCurrent) {
-    renderQuestion();
-  }
+async function toggleLeaderboardPhones(){
+ lbShowPhones=!lbShowPhones;
+ await renderLeaderboardModal();
 }
