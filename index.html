@@ -1,336 +1,456 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-i18n="title">Quiz It Right – Recycling Game</title>
-<!-- Hide the title-screen layers before the first frame (skipped for reduced motion); intro.js animates them in.
-     Failsafe: if intro.js never runs, everything is shown after 4s. -->
-<script>(function(){var r=document.documentElement;if(r.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){r.classList.add("intro");setTimeout(function(){r.classList.remove("intro")},4000)}})()</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/quiz.css">
-<link rel="stylesheet" href="css/sort.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz It Right — Community Recycling &amp; Waste Separation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/quiz.css" />
+  <link rel="stylesheet" href="css/sort.css" />
 </head>
-<body class="on-menu">
-<div class="city" aria-hidden="true">
- <svg viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice">
-  <!-- Back row (softer distant skyline) -->
-  <g stroke="#1b1f3b" stroke-width="4" stroke-linejoin="round" opacity=".82">
-   <rect x="30" y="130" width="90" height="210" rx="8" fill="#cde8ff"/>
-   <rect x="175" y="95" width="110" height="245" rx="8" fill="#d9e8ff"/>
-   <rect x="355" y="115" width="95" height="225" rx="8" fill="#cde8ff"/>
-   <rect x="520" y="75" width="115" height="265" rx="8" fill="#d9e8ff"/>
-   <rect x="780" y="85" width="120" height="255" rx="8" fill="#cde8ff"/>
-   <rect x="975" y="105" width="100" height="235" rx="8" fill="#d9e8ff"/>
-   <rect x="1155" y="80" width="115" height="260" rx="8" fill="#cde8ff"/>
-   <rect x="1325" y="120" width="95" height="220" rx="8" fill="#d9e8ff"/>
-   <!-- Distant subtle windows -->
-   <g fill="#ffffff" stroke="none" opacity=".6">
-    <rect x="195" y="118" width="18" height="16" rx="3"/><rect x="225" y="118" width="18" height="16" rx="3"/><rect x="255" y="118" width="18" height="16" rx="3"/>
-    <rect x="195" y="146" width="18" height="16" rx="3"/><rect x="225" y="146" width="18" height="16" rx="3"/><rect x="255" y="146" width="18" height="16" rx="3"/>
-    <rect x="542" y="100" width="20" height="18" rx="3"/><rect x="572" y="100" width="20" height="18" rx="3"/><rect x="602" y="100" width="20" height="18" rx="3"/>
-    <rect x="542" y="130" width="20" height="18" rx="3"/><rect x="572" y="130" width="20" height="18" rx="3"/><rect x="602" y="130" width="20" height="18" rx="3"/>
-    <rect x="802" y="110" width="20" height="18" rx="3"/><rect x="832" y="110" width="20" height="18" rx="3"/><rect x="862" y="110" width="20" height="18" rx="3"/>
-    <rect x="1177" y="104" width="20" height="18" rx="3"/><rect x="1207" y="104" width="20" height="18" rx="3"/><rect x="1237" y="104" width="20" height="18" rx="3"/>
-   </g>
-  </g>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="brand-home-btn" type="button" aria-label="Return to Start Screen">
+        <span class="brand-logo" aria-hidden="true">♻️</span>
+        <span class="brand-text">
+          <span class="brand-title">Quiz It Right</span>
+          <span class="brand-sub" data-i18n="brandSub">Desa Mentari Green Initiative</span>
+        </span>
+      </button>
 
-  <!-- Front row: crisp blocky cartoon buildings matching Quiz It Right artstyle -->
-  <g stroke="#1b1f3b" stroke-width="5" stroke-linejoin="round">
-   <!-- Building 1 (Far left, warm cream + orange roof) -->
-   <rect x="-10" y="170" width="125" height="170" rx="10" fill="#ffe6b3"/>
-   <rect x="-10" y="170" width="125" height="22" rx="8" fill="#ff8a1f"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="12" y="210" width="26" height="24" rx="4"/><rect x="50" y="210" width="26" height="24" rx="4"/><rect x="86" y="210" width="18" height="24" rx="4"/>
-    <rect x="12" y="248" width="26" height="24" rx="4"/><rect x="50" y="248" width="26" height="24" rx="4"/><rect x="86" y="248" width="18" height="24" rx="4"/>
-    <rect x="12" y="286" width="26" height="24" rx="4"/><rect x="50" y="286" width="26" height="24" rx="4"/>
-   </g>
+      <nav class="topbar-nav" aria-label="Primary Navigation">
+        <button class="nav-pill active" data-nav="start" type="button" data-i18n="navQuiz">Quiz</button>
+        <button class="nav-pill" data-nav="sort" type="button" data-i18n="navSort">Sort Game</button>
+        <button class="nav-pill" data-nav="guide" type="button" data-i18n="navGuide">Bin Guide</button>
+        <button class="nav-pill" data-nav="admin" type="button" data-i18n="navAdmin">Admin</button>
+      </nav>
 
-   <!-- Building 2 (Left-mid, white + blue roof + gold bands) -->
-   <rect x="105" y="135" width="150" height="205" rx="10" fill="#fff8e8"/>
-   <rect x="105" y="135" width="150" height="24" rx="8" fill="#2f7df6"/>
-   <rect x="145" y="117" width="70" height="18" rx="6" fill="#2f7df6"/>
-   <rect x="105" y="204" width="150" height="10" fill="#ffc81e" stroke-width="3.5"/>
-   <rect x="105" y="264" width="150" height="10" fill="#ffc81e" stroke-width="3.5"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="125" y="172" width="28" height="24" rx="4"/><rect x="166" y="172" width="28" height="24" rx="4"/><rect x="207" y="172" width="28" height="24" rx="4"/>
-    <rect x="125" y="226" width="28" height="26" rx="4"/><rect x="166" y="226" width="28" height="26" rx="4"/><rect x="207" y="226" width="28" height="26" rx="4"/>
-    <rect x="125" y="286" width="28" height="26" rx="4"/><rect x="207" y="286" width="28" height="26" rx="4"/>
-   </g>
-   <rect x="164" y="290" width="32" height="50" rx="5" fill="#2f7df6"/>
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button class="lang-btn active" data-lang="en" type="button">EN</button>
+          <button class="lang-btn" data-lang="ms" type="button">BM</button>
+        </div>
+      </div>
+    </div>
+  </header>
 
-   <!-- Building 3 (Coral apartment) -->
-   <rect x="265" y="185" width="135" height="155" rx="10" fill="#ffd9cc"/>
-   <rect x="265" y="185" width="135" height="22" rx="8" fill="#ef4a4a"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="285" y="222" width="26" height="22" rx="4"/><rect x="320" y="222" width="26" height="22" rx="4"/><rect x="355" y="222" width="26" height="22" rx="4"/>
-    <rect x="285" y="258" width="26" height="22" rx="4"/><rect x="320" y="258" width="26" height="22" rx="4"/><rect x="355" y="258" width="26" height="22" rx="4"/>
-    <rect x="285" y="294" width="26" height="22" rx="4"/><rect x="355" y="294" width="26" height="22" rx="4"/>
-   </g>
-   <rect x="320" y="296" width="26" height="44" rx="4" fill="#ef4a4a"/>
+  <main class="app-shell">
+    <!-- ==================== 1. INTRO SCREEN (HOME LANDING) ==================== -->
+    <section id="intro-screen" class="screen active" aria-labelledby="intro-heading">
+      <div class="intro-hero-card">
+        <div class="intro-hero-grid">
+          <div class="intro-hero-content">
+            <div class="hero-badge">
+              <span>🌱</span>
+              <span data-i18n="introBadge">Community Sustainability Education</span>
+            </div>
+            <h1 id="intro-heading" class="intro-title">
+              <span data-i18n="introTitleLead">Learn to Sort Right,</span>
+              <span class="accent-text" data-i18n="introTitleAccent">Keep Desa Mentari Clean &amp; Green.</span>
+            </h1>
+            <p class="intro-lead" data-i18n="introLead">
+              Every piece of waste sorted properly keeps our drains clear, prevents flash floods, and protects our shared neighbourhood environment.
+            </p>
+            <div class="intro-cta-group">
+              <button class="btn-primary btn-lg" id="intro-start-quiz-btn" type="button" data-i18n="introStartQuiz">
+                Start Recycling Quiz →
+              </button>
+              <button class="btn-secondary btn-lg" id="intro-start-sort-btn" type="button" data-i18n="introTrySort">
+                Try Bin Sorting Game
+              </button>
+            </div>
+            <div class="intro-quick-links">
+              <button class="text-link-btn" id="intro-guide-link" type="button" data-i18n="introGuideLink">
+                📖 View 3R Bin Reference Guide
+              </button>
+            </div>
+          </div>
 
-   <!-- Building 4 (Center-left low shop/flat, green roof) -->
-   <rect x="415" y="220" width="120" height="120" rx="10" fill="#fff8e8"/>
-   <rect x="415" y="220" width="120" height="20" rx="8" fill="#38c85a"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="435" y="254" width="28" height="24" rx="4"/><rect x="485" y="254" width="28" height="24" rx="4"/>
-    <rect x="435" y="290" width="28" height="24" rx="4"/><rect x="485" y="290" width="28" height="24" rx="4"/>
-   </g>
+          <div class="intro-hero-media">
+            <div class="media-frame">
+              <img
+                src="assets/sunway-desa-mentari.jpg"
+                alt="Sunway Group and Desa Mentari community recycling initiative"
+                loading="eager"
+              />
+              <div class="media-caption">
+                <span class="caption-dot"></span>
+                <span data-i18n="introImgCaption">Sunway &amp; Desa Mentari Community Recycling Drive</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-   <!-- Building 5 (Center-right apartment, orange roof) -->
-   <rect x="905" y="200" width="135" height="140" rx="10" fill="#ffe6b3"/>
-   <rect x="905" y="200" width="135" height="22" rx="8" fill="#ff8a1f"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="925" y="236" width="26" height="22" rx="4"/><rect x="960" y="236" width="26" height="22" rx="4"/><rect x="995" y="236" width="26" height="22" rx="4"/>
-    <rect x="925" y="272" width="26" height="22" rx="4"/><rect x="960" y="272" width="26" height="22" rx="4"/><rect x="995" y="272" width="26" height="22" rx="4"/>
-   </g>
+      <!-- 3-Step How It Works -->
+      <div class="intro-section">
+        <div class="section-header-center">
+          <span class="section-kicker" data-i18n="howKicker">Simple &amp; Interactive</span>
+          <h2 class="section-title" data-i18n="howTitle">How Quiz It Right Works</h2>
+        </div>
 
-   <!-- Building 6 (Right-mid tall tower, blue roof + gold accents) -->
-   <rect x="1050" y="128" width="160" height="212" rx="10" fill="#fff8e8"/>
-   <rect x="1050" y="128" width="160" height="24" rx="8" fill="#2f7df6"/>
-   <rect x="1095" y="110" width="70" height="18" rx="6" fill="#ffc81e"/>
-   <rect x="1050" y="198" width="160" height="10" fill="#ffc81e" stroke-width="3.5"/>
-   <rect x="1050" y="258" width="160" height="10" fill="#ffc81e" stroke-width="3.5"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="1070" y="164" width="28" height="24" rx="4"/><rect x="1116" y="164" width="28" height="24" rx="4"/><rect x="1162" y="164" width="28" height="24" rx="4"/>
-    <rect x="1070" y="220" width="28" height="26" rx="4"/><rect x="1116" y="220" width="28" height="26" rx="4"/><rect x="1162" y="220" width="28" height="26" rx="4"/>
-    <rect x="1070" y="280" width="28" height="26" rx="4"/><rect x="1162" y="280" width="28" height="26" rx="4"/>
-   </g>
-   <rect x="1114" y="286" width="32" height="54" rx="5" fill="#2f7df6"/>
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-number">1</div>
+            <div class="step-icon">🎯</div>
+            <h3 data-i18n="step1Title">Test Your Knowledge</h3>
+            <p data-i18n="step1Desc">Answer real-life household waste scenarios tailored for apartment and community living.</p>
+          </article>
 
-   <!-- Building 7 (Far right, coral + red roof) -->
-   <rect x="1225" y="165" width="145" height="175" rx="10" fill="#ffd9cc"/>
-   <rect x="1225" y="165" width="145" height="22" rx="8" fill="#ef4a4a"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="1245" y="204" width="28" height="24" rx="4"/><rect x="1285" y="204" width="28" height="24" rx="4"/><rect x="1325" y="204" width="28" height="24" rx="4"/>
-    <rect x="1245" y="244" width="28" height="24" rx="4"/><rect x="1285" y="244" width="28" height="24" rx="4"/><rect x="1325" y="244" width="28" height="24" rx="4"/>
-    <rect x="1245" y="284" width="28" height="24" rx="4"/><rect x="1285" y="284" width="28" height="24" rx="4"/>
-   </g>
+          <article class="step-card">
+            <div class="step-number">2</div>
+            <div class="step-icon">💡</div>
+            <h3 data-i18n="step2Title">Learn Instant Tips</h3>
+            <p data-i18n="step2Desc">Get immediate explanations on why items belong in Blue, Brown, Orange, or General bins.</p>
+          </article>
 
-   <!-- Building 8 (Edge right, green roof) -->
-   <rect x="1378" y="205" width="80" height="135" rx="10" fill="#fff8e8"/>
-   <rect x="1378" y="205" width="80" height="20" rx="8" fill="#38c85a"/>
-   <g fill="#7fd3ff" stroke-width="3.5">
-    <rect x="1396" y="242" width="24" height="22" rx="4"/>
-    <rect x="1396" y="278" width="24" height="22" rx="4"/>
-   </g>
+          <article class="step-card">
+            <div class="step-number">3</div>
+            <div class="step-icon">🗂️</div>
+            <h3 data-i18n="step3Title">Practice Sorting</h3>
+            <p data-i18n="step3Desc">Drag and drop everyday items into the right recycling bin in our hands-on mini-game.</p>
+          </article>
+        </div>
+      </div>
 
-   <!-- Blocky trees along the street -->
-   <g stroke-width="4">
-    <rect x="251" y="302" width="14" height="38" fill="#8a5a2b"/>
-    <rect x="234" y="264" width="48" height="42" rx="14" fill="#38c85a"/>
-    <rect x="400" y="306" width="12" height="34" fill="#8a5a2b"/>
-    <rect x="385" y="274" width="42" height="36" rx="12" fill="#4fd86c"/>
-    <rect x="1036" y="304" width="14" height="36" fill="#8a5a2b"/>
-    <rect x="1020" y="268" width="46" height="40" rx="14" fill="#38c85a"/>
-    <rect x="1210" y="306" width="12" height="34" fill="#8a5a2b"/>
-    <rect x="1196" y="276" width="40" height="34" rx="12" fill="#4fd86c"/>
-   </g>
-  </g>
- </svg>
-</div>
-<div class="base"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-<div class="xp" id="xp"><i id="xpbar"></i></div>
+      <!-- 4-Bin Quick Overview -->
+      <div class="intro-section">
+        <div class="section-header-center">
+          <span class="section-kicker" data-i18n="binsKicker">Malaysian 3R Standard</span>
+          <h2 class="section-title" data-i18n="binsTitle">Know Your 4 Waste Bins</h2>
+        </div>
 
-<!-- Language switcher (top right) -->
-<div class="lang" id="lang">
- <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-aria="lang.label" aria-label="Language"><span id="langCode">ENG</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <ul class="lang-list" id="langList" role="listbox" tabindex="-1" data-i18n-aria="lang.label" aria-label="Language" hidden></ul>
-</div>
+        <div class="bins-overview-grid">
+          <div class="bin-overview-card bin-blue">
+            <div class="bin-swatch">🔵</div>
+            <h3 data-i18n="binBlueTitle">Blue Bin — Paper</h3>
+            <p data-i18n="binBlueDesc">Newspapers, cardboard boxes, magazines, office paper, and clean paper bags.</p>
+          </div>
+          <div class="bin-overview-card bin-brown">
+            <div class="bin-swatch">🟤</div>
+            <h3 data-i18n="binBrownTitle">Brown Bin — Glass</h3>
+            <p data-i18n="binBrownDesc">Glass bottles, sauce jars, jam jars, and glass beverage containers (rinsed).</p>
+          </div>
+          <div class="bin-overview-card bin-orange">
+            <div class="bin-swatch">🟠</div>
+            <h3 data-i18n="binOrangeTitle">Orange Bin — Plastic &amp; Metal</h3>
+            <p data-i18n="binOrangeDesc">Plastic bottles, food containers, aluminium drink cans, and tin food cans.</p>
+          </div>
+          <div class="bin-overview-card bin-grey">
+            <div class="bin-swatch">⚫</div>
+            <h3 data-i18n="binGreyTitle">General Waste — Non-Recyclable</h3>
+            <p data-i18n="binGreyDesc">Food scraps, soiled tissues, diapers, styrofoam, and contaminated packaging.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<!-- Main menu -->
-<section class="screen on" id="s-menu">
- <h1 data-intro="1">QUIZ IT RIGHT</h1>
- <div class="panel" data-intro="2">
-  <button class="btn" id="mainPlay" data-intro="3" data-i18n="menu.play">PLAY</button>
-  <div class="menu-sub" data-intro="4">
-   <button class="btn alt" id="infoBtn" type="button" data-i18n="menu.info">INFO</button>
-   <button class="btn or qbtn" id="slidesBtn" type="button" data-i18n-aria="slides.aria" aria-label="Recycling Guide Slides">?</button>
-  </div>
- </div>
-</section>
+    <!-- ==================== 2. START SCREEN (QUIZ MODE SELECTION) ==================== -->
+    <section id="start-screen" class="screen" aria-labelledby="start-heading">
+      <div class="card start-card">
+        <button class="back-link-btn" id="back-to-intro-btn" type="button" data-i18n="backToHome">
+          ← Back to Home
+        </button>
 
-<!-- Mode select -->
-<section class="screen" id="s-modes">
- <h2 data-i18n="modes.title">CHOOSE A MODE</h2>
- <div class="modes">
-  <button class="mcard" id="cardQuiz"><span class="mi">❓</span><b>Quiz It Right</b><small data-i18n="modes.quizDesc">Sort items into the right bin. Beat the clock or go unlimited!</small></button>
-  <button class="mcard" id="cardSort"><span class="mi">🗂️</span><b>Sort It Right</b><small data-i18n="modes.sortDesc">Fix the mixed-up bins across 5 stages. Watch your lives!</small></button>
- </div>
- <button class="btn alt" id="modesBack" data-i18n="common.back">BACK</button>
-</section>
+        <div class="start-header">
+          <span class="pill-tag" data-i18n="quizReadyTag">Interactive Recycling Challenge</span>
+          <h1 id="start-heading" data-i18n="startHeading">Choose Your Quiz Mode</h1>
+          <p class="subtitle" data-i18n="startSubtitle">Select a challenge mode and start answering right away — each correct answer earns 10 points.</p>
+        </div>
 
-<!-- Quiz It Right hub (the previous home screen, unchanged) -->
-<section class="screen" id="s-home">
- <h1>QUIZ IT RIGHT</h1>
- <div class="panel">
-  <button class="btn" id="playQuiz" data-i18n="hub.quiz">QUIZ MODE</button>
-  <div class="cap" data-i18n="hub.quizCap">Sort 10 items as fast as you can!</div>
-  <button class="btn or" id="playUnl" data-i18n="hub.unl">UNLIMITED MODE</button>
-  <div class="cap" data-i18n="hub.unlCap">Endless items, 3 lives. Build a streak for x2, x3 points!</div>
-  <button class="btn alt" id="lbHome" data-i18n="common.leaderboard">LEADERBOARD</button>
-  <button class="btn alt" id="hubBack" data-i18n="common.back">BACK</button>
- </div>
-</section>
+        <div class="mode-grid" role="radiogroup" aria-label="Quiz Mode">
+          <button class="mode-card selected" data-mode="standard" type="button" aria-pressed="true">
+            <div class="mode-top">
+              <span class="mode-icon">🌿</span>
+              <span class="mode-badge" data-i18n="mode10Badge">10 Questions · 100 pts</span>
+            </div>
+            <h2 data-i18n="mode10Title">Standard Quiz</h2>
+            <p data-i18n="mode10Desc">10 everyday household recycling questions worth 10 points each. Ideal for a quick refresher.</p>
+          </button>
 
-<!-- Username -->
-<section class="screen" id="s-name">
- <h1 data-i18n="name.title">WHO’S PLAYING?</h1>
- <div class="panel">
-  <p style="font-size:20px;margin-top:0;font-weight:700" id="modeTag"></p>
-  <input id="uname" maxlength="16" autocomplete="off" placeholder="Your username" aria-label="Username" data-i18n-placeholder="name.placeholder" data-i18n-aria="name.aria">
-  <div class="err" id="uerr" role="alert"></div>
-  <button class="btn" id="play" data-i18n="name.start">START</button>
-  <button class="btn alt" id="backName" data-i18n="common.back">BACK</button>
-  <div class="cap" data-i18n="name.rule">3–16 letters, numbers or underscores</div>
- </div>
-</section>
+          <button class="mode-card" data-mode="timed" type="button" aria-pressed="false">
+            <div class="mode-top">
+              <span class="mode-icon">⏱️</span>
+              <span class="mode-badge" data-i18n="modeTimedBadge">60s Timer · Unlimited</span>
+            </div>
+            <h2 data-i18n="modeTimedTitle">60-Second Mode</h2>
+            <p data-i18n="modeTimedDesc">Race against a 60-second clock! Answer as many questions as you can for 10 points each.</p>
+          </button>
 
-<!-- Game -->
-<section class="screen" id="s-game">
- <div class="stage">
-  <div class="side">
-   <div class="pill">⏱ <span id="timer">0.0</span>s</div>
-   <div class="scorebox"><b id="score">0</b><span data-i18n="game.score">Score</span></div>
-   <div class="lives" id="lifeBox"></div>
-   <div class="mini"><h3 data-i18n="game.leaderboard">Leaderboard</h3><div class="list" id="miniList"></div></div>
-  </div>
-  <div class="mid">
-   <div class="hint" id="hint"></div>
-   <div class="cname" id="curName"></div>
-   <div class="item" id="cur" tabindex="0" role="button" aria-label="Current item" data-i18n-aria="game.itemAria"></div>
-  </div>
-  <div class="next"><div class="nextc" id="nextc"></div><span data-i18n="game.next">Next</span><br><button class="btn sm alt quit" id="quitBtn" data-i18n="common.back">BACK</button></div>
-  <div class="bins" id="bins"></div>
- </div>
-</section>
+          <button class="mode-card" data-mode="challenge" type="button" aria-pressed="false">
+            <div class="mode-top">
+              <span class="mode-icon">🏆</span>
+              <span class="mode-badge" data-i18n="mode15Badge">15 Questions · 150 pts</span>
+            </div>
+            <h2 data-i18n="mode15Title">Eco Champion</h2>
+            <p data-i18n="mode15Desc">15 tricky scenarios including e-waste, contaminated items, and tricky plastics (10 pts each).</p>
+          </button>
+        </div>
 
-<!-- Results -->
-<section class="screen" id="s-result">
- <h2 id="rTitle" data-i18n="res.done">ROUND COMPLETE!</h2>
- <div class="panel">
-  <div class="stats">
-   <div class="stat"><span data-i18n="res.final">Final score</span><b id="rScore">0</b></div>
-   <div class="stat"><span data-i18n="res.correct">Correct</span><b id="rCorrect">0</b></div>
-   <div class="stat"><span data-i18n="res.time">Time</span><b id="rTime">0s</b></div>
-   <div class="stat"><span id="rL4" data-i18n="res.bonus">Perfect bonus</span><b id="rX">0</b></div>
-  </div>
-  <div class="rank" id="rRank"></div>
-  <button class="btn" id="again" data-i18n="res.again">PLAY AGAIN</button>
-  <button class="btn alt" id="next" data-i18n="res.next">NEXT PLAYER</button><br>
-  <button class="btn alt" id="lb2" data-i18n="common.leaderboard">LEADERBOARD</button>
-  <button class="btn alt" id="home" data-i18n="res.home">HOME</button>
- </div>
-</section>
+        <div class="start-action-row">
+          <button class="btn-primary btn-lg start-quiz-btn" id="start-quiz-btn" type="button" data-i18n="startQuizBtn">
+            Start Quiz →
+          </button>
+        </div>
 
-<!-- Leaderboards (two tabs) -->
-<section class="screen" id="s-board">
- <h2 data-i18n="board.title">TOP 10 PLAYERS</h2>
- <div class="tabs"><button class="btn sm" id="tabQ" data-i18n="hub.quiz">QUIZ MODE</button><button class="btn sm alt" id="tabU" data-i18n="hub.unl">UNLIMITED MODE</button></div>
- <div class="list" id="list"></div>
- <button class="btn" id="back" data-i18n="common.back">BACK</button>
- <div class="cap" id="bcap"></div>
-</section>
+        <div class="start-secondary-actions">
+          <button class="btn-secondary" id="goto-sort-from-start" type="button" data-i18n="openSortBtn">
+            🗂️ Play Bin Sorting Mini-Game
+          </button>
+          <button class="btn-ghost" id="goto-guide-from-start" type="button" data-i18n="openGuideBtn">
+            📖 Bin Reference Guide
+          </button>
+        </div>
+      </div>
+    </section>
 
-<!-- Sort It Right: board -->
-<section class="screen" id="s-sort">
- <div class="shud"><div class="pill" id="stg" data-i18n="sort.stage" data-i18n-vars='{"n":1}'>STAGE 1</div><div class="hearts" id="hearts"></div><button class="btn sm alt" id="mapBtn" data-i18n="sort.map">MAP</button></div>
- <div class="sgrid" id="sgrid"></div>
-</section>
+    <!-- ==================== 3. QUIZ SCREEN ==================== -->
+    <section id="quiz-screen" class="screen" aria-labelledby="question-text">
+      <div class="card quiz-card">
+        <!-- 60-Second Countdown Bar (Visible only in Timed Mode) -->
+        <div class="quiz-timer-wrap hidden" id="quiz-timer-wrap" aria-live="polite">
+          <div class="quiz-timer-header">
+            <span class="quiz-timer-label" data-i18n="timeRemaining">⏱️ Time Remaining</span>
+            <span class="quiz-timer-value" id="quiz-timer-text">01:00</span>
+          </div>
+          <div class="quiz-timer-track">
+            <div class="quiz-timer-fill" id="quiz-timer-fill" style="width: 100%"></div>
+          </div>
+        </div>
 
-<!-- Sort It Right: stage map -->
-<section class="screen" id="s-map">
- <div class="banner">SORT IT RIGHT</div>
- <div class="map" id="map">
-  <svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true">
-   <path d="M20 112 C45 118 75 108 68 92 S20 84 28 68 S80 58 72 44 S25 32 36 18" fill="none" stroke="#1b1f3b" stroke-width="9" stroke-linecap="round"/>
-   <path d="M20 112 C45 118 75 108 68 92 S20 84 28 68 S80 58 72 44 S25 32 36 18" fill="none" stroke="#f5e2a8" stroke-width="6" stroke-linecap="round"/>
-   <path d="M20 112 C45 118 75 108 68 92 S20 84 28 68 S80 58 72 44 S25 32 36 18" fill="none" stroke="#c99a4a" stroke-width="1.2" stroke-dasharray="2 3.5" stroke-linecap="round"/>
-  </svg>
- </div>
- <button class="btn alt" id="mapBack" data-i18n="common.back">BACK</button>
-</section>
+        <div class="quiz-top-meta">
+          <span class="quiz-counter" id="quiz-counter">Question 1 / 10</span>
+          <span class="quiz-score-pill" id="quiz-live-score">Score: 0 pts</span>
+        </div>
 
-<!-- Sort It Right: game over, victory, stage-clear popup -->
-<section class="screen" id="s-over">
- <h2 data-i18n="over.title">GAME OVER</h2>
- <div class="panel">
-  <p style="font-size:22px;margin-top:0" data-i18n="over.msg">You ran out of lives!</p><div style="font-size:56px">💔</div>
-  <button class="btn" id="retry" data-i18n="over.retry">RETRY</button><button class="btn or" id="overMap" data-i18n="common.back">BACK</button><button class="btn alt" id="overMenu" data-i18n="over.menu">BACK TO MENU</button>
- </div>
-</section>
-<section class="screen" id="s-win">
- <h2 data-i18n="win.title">YOU WON!</h2>
- <div class="panel">
-  <div class="stars" id="winStars"></div><p style="font-size:22px" data-i18n="win.msg">🎉 Congratulations! You cleared all 5 stages of Sort It Right!</p>
-  <button class="btn" id="winAgain" data-i18n="res.again">PLAY AGAIN</button><button class="btn alt" id="winMenu" data-i18n="over.menu">BACK TO MENU</button>
- </div>
-</section>
-<div class="modal" id="pop"><div class="panel">
- <h2 id="popTitle" data-i18n="sort.clear" data-i18n-vars='{"n":1}'>STAGE 1 CLEAR!</h2><div class="stars" id="popStars"></div>
- <button class="btn" id="popNext" data-i18n="sort.nextStage">NEXT STAGE</button>
-</div></div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="quiz-progress-fill" style="width: 10%"></div>
+        </div>
 
-<!-- Community Service Info Box -->
-<div class="modal" id="infoModal">
- <div class="panel info-panel">
-  <h2 class="modal-h2" data-i18n="info.title">Community Service for Sunway Desa Mentari</h2>
-  <div class="info-pic-wrap">
-   <img class="info-pic" src="assets/sunway-desa-mentari.jpg" alt="Sunway Desa Mentari">
-  </div>
-  <p class="info-desc" data-i18n="info.desc">We did this project to help the residents of Sunway Desa Mentari learn more about recycling and how to throw their rubbish in the right bin.</p>
-  <button class="btn sm alt" id="infoClose" type="button" data-i18n="adm.close">CLOSE</button>
- </div>
-</div>
+        <div class="question-header">
+          <span class="category-chip" id="question-category">Plastic &amp; Metal</span>
+          <h2 id="question-text" class="question-title">Loading question...</h2>
+        </div>
 
-<!-- Canva Slides (?) Box -->
-<div class="modal" id="slidesModal">
- <div class="panel slides-panel">
-  <h2 class="modal-h2" data-i18n="slides.title">HOW TO RECYCLE</h2>
-  <div class="slides-wrap">
-   <iframe loading="lazy" src="https://www.canva.com/design/DAHbSG-PqTY/HkI_sPG9BjTKB0DZ2Sx5Sg/view?embed" allowfullscreen allow="fullscreen" title="Sunway Desa Mentari Recycling Slides"></iframe>
-  </div>
-  <div class="slides-actions">
-   <a class="btn sm or" href="https://www.canva.com/design/DAHbSG-PqTY/HkI_sPG9BjTKB0DZ2Sx5Sg/view" target="_blank" rel="noopener noreferrer" data-i18n="slides.open">OPEN IN CANVA ↗</a>
-   <button class="btn sm alt" id="slidesClose" type="button" data-i18n="adm.close">CLOSE</button>
-  </div>
- </div>
-</div>
+        <div class="options-list" id="options-container" role="group" aria-label="Answer Choices"></div>
 
-<!-- Admin -->
-<button class="adminBtn" id="adminBtn" aria-label="Admin" data-i18n-aria="adm.btn">⚙</button>
-<div class="modal" id="adm"><div class="panel">
- <div id="admLogin">
-  <h2 style="font-size:28px" data-i18n="adm.title">ADMIN</h2>
-  <input id="admPw" type="password" placeholder="Password" autocomplete="off" aria-label="Admin password" data-i18n-placeholder="adm.pw" data-i18n-aria="adm.pwAria">
-  <div class="err" id="admErr" role="alert"></div>
-  <button class="btn sm" id="admGo" data-i18n="adm.enter">ENTER</button><button class="btn sm alt" id="admX1" data-i18n="adm.close">CLOSE</button>
- </div>
- <div id="admPanel" style="display:none">
-  <h2 style="font-size:28px" data-i18n="adm.panel">ADMIN PANEL</h2>
-  <div><button class="btn sm" id="admTQ" data-i18n="adm.quiz">QUIZ</button><button class="btn sm alt" id="admTU" data-i18n="adm.unl">UNLIMITED</button></div>
-  <div id="admList"></div>
-  <button class="btn sm red" id="admClear" data-i18n="adm.clear">CLEAR ALL SCORES</button><button class="btn sm alt" id="admX2" data-i18n="adm.close">CLOSE</button>
-  <div class="cap" id="admCap"></div>
-  <div style="border-top:3px solid var(--ink);margin-top:10px;padding-top:8px">
-   <div class="cap" id="admSort"></div>
-   <button class="btn sm red" id="admSortReset" data-i18n="adm.resetSort">RESET SORT IT RIGHT PROGRESS</button>
-  </div>
- </div>
-</div></div>
+        <div class="feedback-box hidden" id="feedback-box" role="status" aria-live="polite">
+          <div class="feedback-header">
+            <span class="feedback-icon" id="feedback-icon">✅</span>
+            <strong id="feedback-title">Correct!</strong>
+          </div>
+          <p id="feedback-explanation"></p>
+        </div>
 
-<!-- Load order matters: each file uses things defined in the ones above it -->
-<script src="js/translations.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/data.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/sort.js"></script>
-<script src="js/admin.js"></script>
-<script src="js/main.js"></script>
-<script src="js/intro.js"></script>
+        <div class="quiz-footer">
+          <button class="btn-ghost" id="quit-quiz-btn" type="button" data-i18n="quitBtn">✕ Exit</button>
+          <button class="btn-primary hidden" id="next-question-btn" type="button" data-i18n="nextBtn">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SUMMARY SCREEN ==================== -->
+    <section id="summary-screen" class="screen" aria-labelledby="summary-title">
+      <div class="card summary-card">
+        <div class="summary-hero">
+          <div class="trophy-circle" id="summary-trophy">🌟</div>
+          <h1 id="summary-title" data-i18n="quizCompleteTitle">Quiz Complete!</h1>
+          <p class="subtitle" id="summary-subtitle" data-i18n="quizCompleteSub">Here is how you did on community recycling knowledge.</p>
+
+          <div class="score-ring-box">
+            <div class="score-big" id="summary-score">100 pts</div>
+            <div class="summary-points-pill" id="summary-points-pill">100 / 100 Points</div>
+            <div class="score-badge-label" id="summary-badge">Eco Champion!</div>
+          </div>
+        </div>
+
+        <div class="summary-breakdown" id="summary-breakdown"></div>
+
+        <!-- Answer Review -->
+        <div class="review-section">
+          <h3 data-i18n="reviewHeading">Answer Review</h3>
+          <div class="review-list" id="summary-review"></div>
+        </div>
+
+        <div class="summary-actions">
+          <button class="btn-primary" id="play-again-btn" type="button" data-i18n="playAgainBtn">↻ Play Again</button>
+          <button class="btn-secondary" id="back-start-btn" type="button" data-i18n="backMenuBtn">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SORTING MINI-GAME SCREEN ==================== -->
+    <section id="sort-screen" class="screen" aria-labelledby="sort-heading">
+      <div class="card sort-card">
+        <div class="sort-header">
+          <div>
+            <span class="pill-tag" data-i18n="sortTag">Hands-On Practice</span>
+            <h1 id="sort-heading" data-i18n="sortHeading">Bin Sorting Mini-Game</h1>
+            <p class="subtitle" data-i18n="sortSubtitle">Drag each item into the correct bin — or tap an item then tap a bin!</p>
+          </div>
+          <div class="sort-stats">
+            <span class="stat-chip" id="sort-progress">Sorted: 0 / 8</span>
+            <span class="stat-chip stat-green" id="sort-score">Points: 0</span>
+          </div>
+        </div>
+
+        <div class="bins-grid" id="bins-container">
+          <div class="drop-bin bin-blue" data-bin="blue" tabindex="0" role="button" aria-label="Blue Bin: Paper">
+            <div class="bin-icon">🔵</div>
+            <div class="bin-name" data-i18n="binBlueShort">Blue Bin</div>
+            <div class="bin-type" data-i18n="binBlueType">Paper</div>
+          </div>
+          <div class="drop-bin bin-brown" data-bin="brown" tabindex="0" role="button" aria-label="Brown Bin: Glass">
+            <div class="bin-icon">🟤</div>
+            <div class="bin-name" data-i18n="binBrownShort">Brown Bin</div>
+            <div class="bin-type" data-i18n="binBrownType">Glass</div>
+          </div>
+          <div class="drop-bin bin-orange" data-bin="orange" tabindex="0" role="button" aria-label="Orange Bin: Plastic and Metal">
+            <div class="bin-icon">🟠</div>
+            <div class="bin-name" data-i18n="binOrangeShort">Orange Bin</div>
+            <div class="bin-type" data-i18n="binOrangeType">Plastic &amp; Metal</div>
+          </div>
+          <div class="drop-bin bin-grey" data-bin="grey" tabindex="0" role="button" aria-label="General Waste Bin">
+            <div class="bin-icon">⚫</div>
+            <div class="bin-name" data-i18n="binGreyShort">General Waste</div>
+            <div class="bin-type" data-i18n="binGreyType">Non-Recyclable</div>
+          </div>
+        </div>
+
+        <div class="sort-feedback hidden" id="sort-feedback" role="status" aria-live="polite"></div>
+
+        <div class="items-tray-wrap">
+          <div class="tray-header">
+            <span data-i18n="itemsToSort">Items to Sort</span>
+            <button class="btn-ghost btn-sm" id="reset-sort-btn" type="button" data-i18n="resetSortBtn">↻ New Items</button>
+          </div>
+          <div class="items-tray" id="sort-items-tray"></div>
+        </div>
+
+        <div class="sort-footer">
+          <button class="btn-secondary" id="sort-back-btn" type="button" data-i18n="backMenuBtn">← Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. BIN REFERENCE GUIDE SCREEN ==================== -->
+    <section id="guide-screen" class="screen" aria-labelledby="guide-heading">
+      <div class="card guide-card">
+        <div class="guide-header">
+          <span class="pill-tag" data-i18n="guideTag">Malaysian 3R Standard</span>
+          <h1 id="guide-heading" data-i18n="guideHeading">Recycling Bin Reference Guide</h1>
+          <p class="subtitle" data-i18n="guideSubtitle">Quick guide for Desa Mentari residents on what goes into each bin.</p>
+        </div>
+
+        <div class="guide-grid">
+          <article class="guide-bin-card guide-blue">
+            <div class="guide-bin-head">
+              <span class="guide-dot">🔵</span>
+              <div>
+                <h2 data-i18n="binBlueTitle">Blue Bin — Paper</h2>
+                <span class="guide-tag" data-i18n="guideRecyclable">Recyclable</span>
+              </div>
+            </div>
+            <ul class="guide-list" data-i18n-list="guideBlueList">
+              <li>Newspapers, magazines &amp; brochures</li>
+              <li>Flattened cardboard &amp; parcel boxes</li>
+              <li>Office paper, envelopes &amp; notebooks</li>
+              <li>Clean paper bags &amp; egg cartons</li>
+            </ul>
+            <div class="guide-avoid" data-i18n="guideBlueAvoid">❌ Avoid: Greasy pizza boxes, used tissues, wet paper.</div>
+          </article>
+
+          <article class="guide-bin-card guide-brown">
+            <div class="guide-bin-head">
+              <span class="guide-dot">🟤</span>
+              <div>
+                <h2 data-i18n="binBrownTitle">Brown Bin — Glass</h2>
+                <span class="guide-tag" data-i18n="guideRecyclable">Recyclable</span>
+              </div>
+            </div>
+            <ul class="guide-list" data-i18n-list="guideBrownList">
+              <li>Glass beverage &amp; juice bottles</li>
+              <li>Soy sauce, chili sauce &amp; jam jars</li>
+              <li>Cosmetic &amp; perfume glass bottles</li>
+              <li>Rinsed glass food containers</li>
+            </ul>
+            <div class="guide-avoid" data-i18n="guideBrownAvoid">❌ Avoid: Mirrors, light bulbs, ceramics, broken window glass.</div>
+          </article>
+
+          <article class="guide-bin-card guide-orange">
+            <div class="guide-bin-head">
+              <span class="guide-dot">🟠</span>
+              <div>
+                <h2 data-i18n="binOrangeTitle">Orange Bin — Plastic &amp; Metal</h2>
+                <span class="guide-tag" data-i18n="guideRecyclable">Recyclable</span>
+              </div>
+            </div>
+            <ul class="guide-list" data-i18n-list="guideOrangeList">
+              <li>Mineral water &amp; soft drink PET bottles</li>
+              <li>Shampoo, detergent &amp; soap bottles</li>
+              <li>Aluminium drink cans &amp; tin food cans</li>
+              <li>Clean plastic food tubs &amp; milk cartons</li>
+            </ul>
+            <div class="guide-avoid" data-i18n="guideOrangeAvoid">❌ Avoid: Polystyrene (styrofoam), food-stained wrappers.</div>
+          </article>
+
+          <article class="guide-bin-card guide-grey">
+            <div class="guide-bin-head">
+              <span class="guide-dot">⚫</span>
+              <div>
+                <h2 data-i18n="binGreyTitle">General Waste — Non-Recyclable</h2>
+                <span class="guide-tag" data-i18n="guideDispose">General Bin</span>
+              </div>
+            </div>
+            <ul class="guide-list" data-i18n-list="guideGreyList">
+              <li>Food waste &amp; kitchen leftovers (bagged)</li>
+              <li>Used tissues, wet wipes &amp; diapers</li>
+              <li>Styrofoam food boxes &amp; dirty wrappers</li>
+              <li>Cigarette butts &amp; floor sweepings</li>
+            </ul>
+            <div class="guide-avoid" data-i18n="guideGreyAvoid">⚠️ Note: Batteries &amp; electronics go to E-Waste collection!</div>
+          </article>
+        </div>
+
+        <div class="guide-footer">
+          <button class="btn-primary" id="guide-start-quiz-btn" type="button" data-i18n="testKnowledgeBtn">Test Your Knowledge →</button>
+          <button class="btn-secondary" id="guide-back-btn" type="button" data-i18n="backMenuBtn">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. ADMIN SCREEN ==================== -->
+    <section id="admin-screen" class="screen" aria-labelledby="admin-heading">
+      <div class="card admin-card">
+        <div class="admin-header">
+          <div>
+            <span class="pill-tag" data-i18n="adminTag">Coordinator Tools</span>
+            <h1 id="admin-heading" data-i18n="adminHeading">Question Bank &amp; Settings</h1>
+            <p class="subtitle" data-i18n="adminSubtitle">Inspect the community question bank and manage local quiz settings.</p>
+          </div>
+          <div class="admin-actions">
+            <button class="btn-danger btn-sm" id="reset-defaults-btn" type="button" data-i18n="resetDefaultsBtn">Reset Custom Settings</button>
+          </div>
+        </div>
+
+        <div class="admin-block">
+          <div class="admin-block-head">
+            <h2 data-i18n="questionBankHeading">Question Bank</h2>
+            <span class="stat-chip" id="question-count-chip">20 Questions</span>
+          </div>
+          <div class="question-bank-list" id="admin-question-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

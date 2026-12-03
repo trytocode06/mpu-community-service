@@ -1,122 +1,371 @@
-"use strict";
-/* Quiz It Right: Quiz mode (10 items) and Unlimited mode (3 lives) */
-/* gm = game mode: "quiz" (10 items) or "unl" (unlimited, 3 lives) */
-var S={gm:"quiz",name:"",score:0,streak:0,best:0,mistakes:0,correct:0,lives:3,t0:0,tick:null,sel:false,queue:[],cur:null,nxt:null,last:null,prev:"s-home",over:false};
+/**
+ * Quiz It Right — Core Quiz Engine (Standard, 60-Second Mode, & Eco Champion)
+ */
 
-/* ---- flow: home -> name -> game -> results ---- */
-function toName(){
- setT($("#modeTag"),S.gm==="quiz"?"name.tagQuiz":"name.tagUnl");
- $("#uname").value="";setT($("#uerr"),null);show("s-name");$("#uname").focus();
-}
-function start(){
- var n=$("#uname").value.trim();
- if(!/^\w{3,16}$/.test(n)){setT($("#uerr"),"name.err");$("#uname").focus();return}
- setT($("#uerr"),null);S.name=n;newRound();
-}
-function pick(){ // unlimited: random item, never the same twice in a row
- var it;do{it=ITEMS[Math.floor(Math.random()*ITEMS.length)]}while(it===S.last);S.last=it;return it;
-}
-function newRound(){
- S.score=0;S.streak=0;S.best=0;S.mistakes=0;S.correct=0;S.lives=3;S.over=false;S.last=null;
- if(S.gm==="quiz"){S.queue=shuffle(ITEMS.slice());S.cur=S.queue.shift();S.nxt=S.queue.shift()}
- else{S.cur=pick();S.nxt=pick()}
- $("#lifeBox").style.display=S.gm==="unl"?"block":"none";
- $("#xpbar").style.width="0";$("#hint").classList.remove("show");
- draw();hud();show("s-game");
- clearInterval(S.tick);S.t0=performance.now();$("#timer").textContent="0.0";
- S.tick=setInterval(function(){$("#timer").textContent=((performance.now()-S.t0)/1000).toFixed(1)},100);
- load(S.gm).then(function(d){renderRows($("#miniList"),sortBoard(d).slice(0,10),"",true)});
-}
-function draw(){
- setT($("#curName"),"item."+S.cur.n);$("#cur").innerHTML="<b>"+S.cur.e+"</b>";anim($("#cur"),"pin");
- $("#nextc").innerHTML="<b>"+(S.nxt?S.nxt.e:"🏁")+"</b>";select(false);
-}
-function advance(){S.cur=S.nxt;S.nxt=S.gm==="unl"?pick():(S.queue.shift()||null);draw()}
-function mult(){return Math.min(1+Math.floor(S.streak/3),5)} // unlimited: x2 after 3 in a row, x3 after 6... max x5
-function hud(){
- $("#score").textContent=fmt(S.score);
- $("#lifeBox").textContent=new Array(S.lives+1).join("❤️")+new Array(4-S.lives).join("🖤")+"  🔥 x"+mult();
-}
-function select(v){S.sel=v;$("#cur").classList.toggle("sel",v)}
-/* BACK during a round: stop the clock and return to the Quiz It Right menu. Nothing is saved. */
-function quitRound(){S.over=true;clearInterval(S.tick);select(false);$("#hint").classList.remove("show");show("s-home")}
+import { QUESTIONS, MODES, POINTS_PER_QUESTION, TIMED_MODE_DURATION } from "./data.js";
+import { t, getLang } from "./i18n.js";
 
-/* Called once per drop (drag or tap). Quiz: 10/15/20/25 streak ladder, -5 wrong.
-   Unlimited: 10 x multiplier, wrong = lose a life + streak reset. */
-function onItemDropped(item,bin){
- if(S.over)return;
- var binEl=document.querySelector('.bin[data-bin="'+bin+'"]'),hint=$("#hint");
- if(item.b===bin){
-  var pts,m=mult();
-  if(S.gm==="quiz"){S.streak++;pts=Math.min(10+(S.streak-1)*5,25)}else{pts=10*m;S.streak++}
-  S.best=Math.max(S.best,S.streak);S.score+=pts;S.correct++;
-  anim(binEl,"bounce");pop(binEl,"+"+pts+(S.gm==="unl"?(m>1?" x"+m:""):(S.streak>1?" 🔥":" 🪙")));hint.classList.remove("show");
-  if(S.gm==="quiz"){$("#xpbar").style.width=S.correct*10+"%";if(S.correct===10){hud();return onRoundComplete()}}
-  advance();
- }else{
-  S.score=Math.max(0,S.score-5);S.streak=0;S.mistakes++;
-  anim(binEl,"shake");pop(binEl,"-5","#ff8a8a");hint.innerHTML="💡 "+tSpan("hint."+item.n);hint.classList.add("show");
-  if(S.gm==="unl"){S.lives--;if(S.lives<=0){hud();return onRoundComplete()}}
-  select(false);
- }
- hud();
-}
-/* Quiz: +50 perfect sweep if no mistakes. Both modes: save best run per username. */
-async function onRoundComplete(){
- S.over=true;clearInterval(S.tick);
- var ms=performance.now()-S.t0,bonus=0,quiz=S.gm==="quiz";
- if(quiz&&S.mistakes===0){bonus=50;S.score+=bonus}
- var board=await load(S.gm),key=S.name.toLowerCase(),ex=board.filter(function(e){return e.name.toLowerCase()===key})[0];
- if(!ex)board.push({name:S.name,score:S.score,time:ms});
- else if(S.score>ex.score||(S.score===ex.score&&ms<ex.time)){ex.name=S.name;ex.score=S.score;ex.time=ms}
- sortBoard(board);board=board.slice(0,10);await save(S.gm,board);
- var pos=board.findIndex(function(e){return e.name.toLowerCase()===key});
- setT($("#rTitle"),quiz?"res.done":"res.over");
- $("#rScore").textContent=S.score;$("#rCorrect").textContent=quiz?S.correct+"/10":S.correct;
- $("#rTime").textContent=(ms/1000).toFixed(1)+"s";
- setT($("#rL4"),quiz?"res.bonus":"res.streak");$("#rX").textContent=quiz?"+"+bonus:"🔥 "+S.best;
- if(pos>=0)setT($("#rRank"),"res.rank",{n:pos+1});else setT($("#rRank"),"res.notTop");
- show("s-result");confetti();
-}
+let currentMode = "standard";
+let activeQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let answeredCurrent = false;
+let userAnswers = [];
 
-/* ---- drag (mouse + touch) and tap-then-tap-bin on the current item ---- */
-(function(){
- var el=$("#cur");
- el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();select(!S.sel)}});
- el.addEventListener("pointerdown",function(e){
-  e.preventDefault();if(S.over)return;
-  var sx=e.clientX,sy=e.clientY,ghost=null,moved=false;
-  try{el.setPointerCapture(e.pointerId)}catch(_){}
-  function binAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest(".bin"):null}
-  function mv(ev){
-   if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
-   if(!moved){moved=true;ghost=el.cloneNode(true);ghost.removeAttribute("id");ghost.className="item ghost";document.body.appendChild(ghost);el.classList.add("drag")}
-   ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
-   var b=binAt(ev.clientX,ev.clientY);document.querySelectorAll(".bin").forEach(function(x){x.classList.toggle("over",x===b)});
+let timerInterval = null;
+let secondsLeft = TIMED_MODE_DURATION;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  function up(ev){
-   el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
-   document.querySelectorAll(".bin").forEach(function(x){x.classList.remove("over")});
-   if(!moved){select(!S.sel);return}
-   var b=binAt(ev.clientX,ev.clientY);ghost.remove();el.classList.remove("drag");
-   if(b&&ev.type==="pointerup")onItemDropped(S.cur,b.dataset.bin);
-  }
-  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
- });
- Object.keys(BINS).forEach(function(k){
-  var d=document.createElement("div");d.className="bin";d.dataset.bin=k;d.setAttribute("role","button");d.tabIndex=0;
-  d.innerHTML=binSVG(k)+tSpan("bin."+k);
-  d.addEventListener("click",function(){if(S.sel)onItemDropped(S.cur,k)});
-  d.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&S.sel){e.preventDefault();onItemDropped(S.cur,k)}});
-  $("#bins").appendChild(d);
- });
-})();
+  return copy;
+}
 
-/* ---- leaderboard screen with two tabs ---- */
-async function board(from,tab){
- S.prev=from;show("s-board");
- $("#tabQ").className="btn sm"+(tab==="quiz"?"":" alt");$("#tabU").className="btn sm"+(tab==="unl"?"":" alt");
- var data=sortBoard(await load(tab)).slice(0,10);
- renderRows($("#list"),data,(from==="s-result"&&tab===S.gm)?S.name.toLowerCase():"",false);
- setT($("#bcap"),store()==="shared"?"board.shared":"board.local");
+export function setQuizMode(mode) {
+  if (MODES[mode]) {
+    currentMode = mode;
+  }
+}
+
+export function getQuizMode() {
+  return currentMode;
+}
+
+function isTimedMode() {
+  return currentMode === "timed";
+}
+
+function stopTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+export function cleanupQuiz() {
+  stopTimer();
+}
+
+function formatTime(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function updateTimerUI() {
+  const wrap = document.getElementById("quiz-timer-wrap");
+  const textEl = document.getElementById("quiz-timer-text");
+  const fillEl = document.getElementById("quiz-timer-fill");
+  if (!wrap || !textEl || !fillEl) return;
+
+  if (!isTimedMode()) {
+    wrap.classList.add("hidden");
+    return;
+  }
+
+  wrap.classList.remove("hidden");
+  textEl.textContent = formatTime(secondsLeft);
+
+  const pct = Math.max(0, Math.min(100, (secondsLeft / TIMED_MODE_DURATION) * 100));
+  fillEl.style.width = `${pct}%`;
+
+  textEl.classList.remove("warning", "danger");
+  fillEl.classList.remove("warning", "danger");
+
+  if (secondsLeft <= 10) {
+    textEl.classList.add("danger");
+    fillEl.classList.add("danger");
+  } else if (secondsLeft <= 20) {
+    textEl.classList.add("warning");
+    fillEl.classList.add("warning");
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  secondsLeft = TIMED_MODE_DURATION;
+  updateTimerUI();
+
+  timerInterval = setInterval(() => {
+    secondsLeft -= 1;
+    if (secondsLeft <= 0) {
+      secondsLeft = 0;
+      updateTimerUI();
+      stopTimer();
+      finishQuiz(true);
+      return;
+    }
+    updateTimerUI();
+  }, 1000);
+}
+
+export function startQuiz() {
+  stopTimer();
+  const modeCfg = MODES[currentMode] || MODES.standard;
+  const shuffled = shuffle(QUESTIONS);
+
+  if (isTimedMode()) {
+    activeQuestions = shuffled;
+  } else {
+    activeQuestions = shuffled.slice(0, modeCfg.count);
+  }
+
+  currentIndex = 0;
+  score = 0;
+  answeredCurrent = false;
+  userAnswers = [];
+
+  if (isTimedMode()) {
+    startTimer();
+  } else {
+    updateTimerUI();
+  }
+
+  renderQuestion();
+}
+
+export function renderQuestion() {
+  const lang = getLang();
+  const q = activeQuestions[currentIndex];
+  if (!q) return;
+
+  answeredCurrent = false;
+
+  const total = activeQuestions.length;
+  const counterEl = document.getElementById("quiz-counter");
+  const scoreEl = document.getElementById("quiz-live-score");
+  const fillEl = document.getElementById("quiz-progress-fill");
+  const catEl = document.getElementById("question-category");
+  const qEl = document.getElementById("question-text");
+  const optionsEl = document.getElementById("options-container");
+  const feedbackBox = document.getElementById("feedback-box");
+  const nextBtn = document.getElementById("next-question-btn");
+
+  const currentPoints = score * POINTS_PER_QUESTION;
+
+  if (isTimedMode()) {
+    counterEl.textContent =
+      lang === "ms"
+        ? `Soalan ${currentIndex + 1} · ${t("timedModeTag")}`
+        : `Question ${currentIndex + 1} · ${t("timedModeTag")}`;
+    const timePct = Math.max(0, Math.min(100, (secondsLeft / TIMED_MODE_DURATION) * 100));
+    fillEl.style.width = `${timePct}%`;
+  } else {
+    counterEl.textContent =
+      lang === "ms"
+        ? `Soalan ${currentIndex + 1} / ${total}`
+        : `Question ${currentIndex + 1} / ${total}`;
+    fillEl.style.width = `${((currentIndex + 1) / total) * 100}%`;
+  }
+
+  scoreEl.textContent =
+    lang === "ms"
+      ? `Markah: ${currentPoints} mata`
+      : `Score: ${currentPoints} pts`;
+
+  catEl.textContent = q.category[lang] || q.category.en;
+  qEl.textContent = q.question[lang] || q.question.en;
+
+  feedbackBox.classList.add("hidden");
+  nextBtn.classList.add("hidden");
+
+  optionsEl.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  const opts = q.options[lang] || q.options.en;
+
+  opts.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
+    btn.addEventListener("click", () => handleSelectOption(idx));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function handleSelectOption(selectedIndex) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+
+  const lang = getLang();
+  const q = activeQuestions[currentIndex];
+  const isCorrect = selectedIndex === q.answer;
+
+  if (isCorrect) {
+    score += 1;
+  }
+
+  userAnswers.push({
+    question: q,
+    selectedIndex,
+    isCorrect
+  });
+
+  const currentPoints = score * POINTS_PER_QUESTION;
+  document.getElementById("quiz-live-score").textContent =
+    lang === "ms"
+      ? `Markah: ${currentPoints} mata`
+      : `Score: ${currentPoints} pts`;
+
+  const optionBtns = document.querySelectorAll("#options-container .option-btn");
+  optionBtns.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.answer) {
+      btn.classList.add("correct");
+    } else if (idx === selectedIndex && !isCorrect) {
+      btn.classList.add("wrong");
+    }
+  });
+
+  const feedbackBox = document.getElementById("feedback-box");
+  const feedbackIcon = document.getElementById("feedback-icon");
+  const feedbackTitle = document.getElementById("feedback-title");
+  const feedbackExp = document.getElementById("feedback-explanation");
+
+  feedbackBox.classList.remove("hidden", "is-wrong");
+  if (isCorrect) {
+    feedbackIcon.textContent = "✅";
+    feedbackTitle.textContent =
+      lang === "ms"
+        ? `Betul! (+${POINTS_PER_QUESTION} mata)`
+        : `Correct! (+${POINTS_PER_QUESTION} pts)`;
+  } else {
+    feedbackBox.classList.add("is-wrong");
+    feedbackIcon.textContent = "💡";
+    feedbackTitle.textContent =
+      lang === "ms" ? "Kurang Tepat — Ini Tipnya:" : "Not Quite — Here's Why:";
+  }
+  feedbackExp.textContent = q.explanation[lang] || q.explanation.en;
+
+  const nextBtn = document.getElementById("next-question-btn");
+  nextBtn.classList.remove("hidden");
+
+  if (!isTimedMode() && currentIndex === activeQuestions.length - 1) {
+    nextBtn.textContent = lang === "ms" ? "Lihat Keputusan →" : "See Results →";
+  } else {
+    nextBtn.textContent = lang === "ms" ? "Soalan Seterusnya →" : "Next Question →";
+  }
+}
+
+export function nextQuestion() {
+  if (isTimedMode()) {
+    currentIndex += 1;
+    // If the player completes all 20 questions before 60s expires, reshuffle and continue
+    if (currentIndex >= activeQuestions.length) {
+      activeQuestions = activeQuestions.concat(shuffle(QUESTIONS));
+    }
+    renderQuestion();
+    return;
+  }
+
+  if (currentIndex < activeQuestions.length - 1) {
+    currentIndex += 1;
+    renderQuestion();
+  } else {
+    finishQuiz(false);
+  }
+}
+
+function finishQuiz(timedOut = false) {
+  stopTimer();
+  const lang = getLang();
+  const answeredCount = userAnswers.length;
+  const totalQuestions = isTimedMode() ? answeredCount : activeQuestions.length;
+  const totalPoints = score * POINTS_PER_QUESTION;
+  const maxPoints = totalQuestions * POINTS_PER_QUESTION;
+  const pct = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
+
+  // Switch screen
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  document.getElementById("summary-screen").classList.add("active");
+
+  const titleEl = document.getElementById("summary-title");
+  const subEl = document.getElementById("summary-subtitle");
+  if (titleEl) {
+    titleEl.textContent = timedOut ? t("timeUpTitle") : t("quizCompleteTitle");
+  }
+  if (subEl) {
+    subEl.textContent = isTimedMode() ? t("timedCompleteSub") : t("standardCompleteSub");
+  }
+
+  document.getElementById("summary-score").textContent = `${totalPoints} ${t("pointsUnit")}`;
+
+  const pointsPillEl = document.getElementById("summary-points-pill");
+  if (pointsPillEl) {
+    if (isTimedMode()) {
+      pointsPillEl.textContent = t("pointsBreakdownTimed")
+        .replace("{pts}", String(totalPoints))
+        .replace("{correct}", String(score))
+        .replace("{total}", String(answeredCount));
+    } else {
+      pointsPillEl.textContent = t("pointsBreakdownFixed")
+        .replace("{pts}", String(totalPoints))
+        .replace("{max}", String(maxPoints));
+    }
+  }
+
+  const trophyEl = document.getElementById("summary-trophy");
+  const badgeEl = document.getElementById("summary-badge");
+  if (pct >= 80 && totalQuestions > 0) {
+    trophyEl.textContent = "🏆";
+    badgeEl.textContent = t("badgePerfect");
+  } else if (pct >= 50 && totalQuestions > 0) {
+    trophyEl.textContent = "🌟";
+    badgeEl.textContent = t("badgeGood");
+  } else {
+    trophyEl.textContent = "🌱";
+    badgeEl.textContent = t("badgeTry");
+  }
+
+  const wrongCount = Math.max(0, totalQuestions - score);
+  document.getElementById("summary-breakdown").innerHTML = `
+    <div class="breakdown-stat">
+      <strong>${score}</strong>
+      <span>${lang === "ms" ? "Jawapan Betul" : "Correct Answers"}</span>
+    </div>
+    <div class="breakdown-stat">
+      <strong>${wrongCount}</strong>
+      <span>${lang === "ms" ? "Perlu Semakan" : "To Review"}</span>
+    </div>
+    <div class="breakdown-stat">
+      <strong>${pct}%</strong>
+      <span>${lang === "ms" ? "Ketepatan" : "Accuracy"}</span>
+    </div>
+  `;
+
+  const reviewEl = document.getElementById("summary-review");
+  if (userAnswers.length === 0) {
+    reviewEl.innerHTML = `<div class="review-item"><div class="review-a">${
+      lang === "ms"
+        ? "Tiada soalan sempat dijawab sebelum masa tamat. Cuba lagi!"
+        : "No questions were answered before time ran out. Try again!"
+    }</div></div>`;
+  } else {
+    reviewEl.innerHTML = userAnswers
+      .map((item, i) => {
+        const qText = item.question.question[lang] || item.question.question.en;
+        const opts = item.question.options[lang] || item.question.options.en;
+        const correctText = opts[item.question.answer];
+        const yourText = opts[item.selectedIndex];
+        return `
+          <div class="review-item ${item.isCorrect ? "ok" : "bad"}">
+            <div class="review-q">${i + 1}. ${qText}</div>
+            <div class="review-a">
+              ${item.isCorrect ? "✅" : "❌"} ${lang === "ms" ? "Jawapan anda:" : "Your answer:"} <strong>${yourText}</strong>
+              ${!item.isCorrect ? ` • ${lang === "ms" ? "Jawapan tepat:" : "Correct:"} <strong>${correctText}</strong>` : ""}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+}
+
+export function rerenderActiveQuizIfOpen() {
+  if (document.getElementById("quiz-screen").classList.contains("active") && !answeredCurrent) {
+    renderQuestion();
+  }
 }
