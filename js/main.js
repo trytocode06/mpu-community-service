@@ -144,3 +144,40 @@ if(setDarkChk){
  setDarkChk.onchange=function(){applyDarkMode(setDarkChk.checked)};
 }
 applyDarkMode(document.documentElement.classList.contains("dark"));
+
+/* ---- Liquid Glass Transparency Slider (0% = frosted opaque, 100% = ultra-clear crystal) ---- */
+function applyGlassTransparency(pct){
+ var n=Math.max(0,Math.min(100,Math.round(Number(pct))));
+ if(isNaN(n))n=42;
+ var t=n/100;
+ var op=Math.max(0.03,0.96-t*0.93);
+ var r=document.documentElement;
+ r.style.setProperty("--lg-op",op.toFixed(3));
+ r.style.setProperty("--lg-op-top",Math.min(0.98,op*1.16).toFixed(3));
+ r.style.setProperty("--lg-op-bot",Math.max(0.02,op*0.88).toFixed(3));
+ r.style.setProperty("--lg-blur",(28-t*22).toFixed(1)+"px");
+ r.style.setProperty("--lg-sheen-op",(1-t*0.75).toFixed(3));
+ r.style.setProperty("--lg-title-op",Math.max(0.28,1-t*0.58).toFixed(3));
+ try{localStorage.setItem("rr:glassTrans",String(n))}catch(e){}
+ var sl=$("#setGlassTrans"),val=$("#setGlassTransVal");
+ if(sl)sl.value=String(n);
+ if(val)val.textContent=n+"%";
+}
+(function(){
+ var saved=42;
+ try{
+  var raw=localStorage.getItem("rr:glassTrans");
+  if(raw!==null&&!isNaN(Number(raw)))saved=Number(raw);
+ }catch(e){}
+ applyGlassTransparency(saved);
+ var sl=$("#setGlassTrans"),sm=$("#settingsModal");
+ if(sl){
+  sl.oninput=function(){applyGlassTransparency(sl.value)};
+  var startPrev=function(){if(sm)sm.classList.add("previewing")};
+  var endPrev=function(){if(sm)sm.classList.remove("previewing")};
+  sl.addEventListener("pointerdown",startPrev);
+  window.addEventListener("pointerup",endPrev);
+  window.addEventListener("pointercancel",endPrev);
+  sl.addEventListener("blur",endPrev);
+ }
+})();
