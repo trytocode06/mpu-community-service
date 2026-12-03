@@ -16,16 +16,14 @@
      { name: "Party Horn",      file: "win2.mp3", event: "win", enabled: true },
    ============================================================================ */
 window.BUILTIN_MP3_TRACKS = [
-  // Add your .mp3 filenames here after uploading them to assets/audio/
-  // Example (uncomment the lines below once you upload win1.mp3 and win2.mp3):
-  // "morning.mp3",
-  // "heavy-aplause-clap.mp3",
-   // "shinese-gong.mp3",
-    // "bing-bing-bing.mp3",
-     // "me jee.mp3",
-      // "keys-keys-keys-o-algo-o-algo.mp3",
-       // "aura-tiki-tiki.mp3",
-        // "67-sound.mp3",
-         // "ahh-almost-almost-i.mp3.mp3",
-          // "huss-huss-huss_7osWTrd.mp3",
+  "morning.mp3",
+  "heavy-aplause-clap.mp3",
+  "chinese-gong.mp3",
+  "bing-bing-bing.mp3",
+  "mj hee.mp3",
+  "keys-keys-keys-o-algo-o-algo.mp3",
+  "aura-tiki-tiki.mp3",
+  "67-sound.mp3",
+  "ahh-almost-almost-i.mp3",
+  "huss-huss-huss_7osWTrd.mp3",
 ];
