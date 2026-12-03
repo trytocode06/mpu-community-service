@@ -172,3 +172,108 @@ html.intro [data-intro]{opacity:0}
 .mp3-play{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:16px;margin:0}
 .mp3-del{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:16px;margin:0}
 .mp3-badge{font:700 11px var(--font);background:#d8ecff;color:var(--ink);border:2.5px solid var(--ink);border-radius:8px;padding:4px 7px;letter-spacing:.5px}
+
+/* ---- Kuala Lumpur Skyline (Merdeka 118, KL Tower, KLCC, TRX) & Comic Trees ---- */
+.skyline-wrap{position:fixed;inset:0 0 65px 0;z-index:0;pointer-events:none;overflow:hidden}
+.skyline-svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(52vh,380px);display:block}
+.bld-back rect{fill:#7ec0ee;transition:fill .35s,stroke .35s}
+.bld-front rect{fill:#a8d8f8;transition:fill .35s,stroke .35s}
+.bld-wins rect{fill:#eaf6ff;transition:fill .35s,stroke .35s,filter .35s}
+
+/* KL Landmarks daytime palette */
+.kl-body{fill:#9ad2f7;transition:fill .35s,stroke .35s}
+.kl-facet{fill:#bce6ff;transition:fill .35s,stroke .35s}
+.kl-facet2{fill:#7bbbe8;transition:fill .35s,stroke .35s}
+.kl-win rect{fill:#eaf6ff;transition:fill .35s,stroke .35s,filter .35s}
+.kl-neon{stroke:#eaf6ff;transition:stroke .35s,filter .35s}
+.trx-crown{fill:#c8ecff;transition:fill .35s,stroke .35s,filter .35s}
+.beacon{fill:#ff5c5c;transition:fill .35s,filter .35s}
+
+/* Chunky comic trees & bushes */
+.tree-trunk{fill:#8f562e;transition:fill .35s,stroke .35s}
+.tree-leaf{fill:#2eb84c;transition:fill .35s,stroke .35s}
+.tree-leaf-hi{fill:#5ce076;transition:fill .35s,stroke .35s}
+.bush{fill:#38c85a;transition:fill .35s,stroke .35s}
+
+/* Night sky elements (hidden in Day Mode) */
+.night-sky{position:absolute;inset:0;opacity:0;transition:opacity .4s}
+.moon{position:absolute;top:10%;left:11%;width:58px;height:58px;border-radius:50%;background:#ffe680;border:4px solid #0b0e1e;box-shadow:0 0 28px rgba(255,230,128,.75)}
+.star{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff6b8;box-shadow:0 0 8px #ffe36a;animation:twinkle 2.6s ease-in-out infinite alternate}
+.st1{top:9%;left:28%}.st2{top:16%;left:48%;animation-delay:.5s}.st3{top:11%;left:69%;animation-delay:1.1s}
+.st4{top:23%;left:20%;animation-delay:1.5s}.st5{top:21%;left:82%;animation-delay:.3s}.st6{top:29%;left:39%;animation-delay:1.9s}
+.st7{top:14%;left:91%;animation-delay:.8s}.st8{top:28%;left:61%;animation-delay:1.3s}
+@keyframes twinkle{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
+
+.icon-top-btn{min-width:44px;justify-content:center;padding:6px 10px}
+
+/* ---- Dark Mode: Night City with Glowing KL Skyline ---- */
+html.dark{color-scheme:dark}
+html.dark body{background:linear-gradient(#070b1e,#131c44 56%,#232b63);color:#f0f4ff}
+html.dark .night-sky{opacity:1}
+html.dark .cloud{background:#232d5c;border-color:#0b0e1e;opacity:.65}
+html.dark .cloud::before{background:#232d5c;border-color:#0b0e1e}
+html.dark .base{background:radial-gradient(circle at 50% 35%,#285e34 0 7px,#1c4526 8px 10px,transparent 11px) 0 0/40px 36px,#14331c;border-top-color:#0b0e1e}
+
+/* Nighttime buildings & bright glowing KL landmarks */
+html.dark .bld-back rect{fill:#141b3d;stroke:#090c1a}
+html.dark .bld-back line{stroke:#090c1a}
+html.dark .bld-front rect{fill:#1d2754;stroke:#090c1a}
+html.dark .bld-wins rect{fill:#ffe066;stroke:#121733;filter:drop-shadow(0 0 6px rgba(255,224,102,.85))}
+html.dark .bld-wins rect:nth-child(3n){fill:#6ef3ff;filter:drop-shadow(0 0 6px rgba(110,243,255,.8))}
+
+html.dark .kl-body{fill:#19234f;stroke:#090c1a}
+html.dark .kl-facet{fill:#24336e;stroke:#090c1a}
+html.dark .kl-facet2{fill:#131b3d;stroke:#090c1a}
+html.dark .kl-win rect{fill:#ffe066;stroke:#121733;filter:drop-shadow(0 0 7px rgba(255,224,102,.95))}
+html.dark .kl-klcc .kl-win rect:nth-child(even){fill:#6ef3ff;filter:drop-shadow(0 0 7px rgba(110,243,255,.9))}
+html.dark .kl-neon{stroke:#6ef3ff;filter:drop-shadow(0 0 7px rgba(110,243,255,.95))}
+html.dark .trx-crown{fill:#ffe066;stroke:#090c1a;filter:drop-shadow(0 0 12px rgba(255,224,102,.95))}
+html.dark .beacon{fill:#ff4d5e;filter:drop-shadow(0 0 9px #ff4d5e)}
+
+/* Nighttime trees & bushes */
+html.dark .tree-trunk{fill:#4f2e18;stroke:#090c1a}
+html.dark .tree-leaf{fill:#174f29;stroke:#090c1a}
+html.dark .tree-leaf-hi{fill:#226e3a;stroke:#090c1a}
+html.dark .bush{fill:#1b592f;stroke:#090c1a}
+
+/* Dark Mode UI surfaces, cards, modals, and controls */
+html.dark .panel,
+html.dark .mcard,
+html.dark .lang-btn,
+html.dark .lang-list,
+html.dark .pill,
+html.dark .scorebox,
+html.dark .lives,
+html.dark .mini,
+html.dark .list,
+html.dark .item,
+html.dark .nextc,
+html.dark .bin span,
+html.dark .hearts,
+html.dark .sbin .lab,
+html.dark .chip,
+html.dark .mp3-row{background:#1b2240;color:#f0f4ff;border-color:#0b0e1e;box-shadow:0 7px 0 #0b0e1e}
+html.dark .sbin{background:rgba(27,34,64,.68);border-color:#0b0e1e}
+html.dark .stat,
+html.dark .audio-controls-box,
+html.dark .lb-icon-btn,
+html.dark input{background:#252f59;color:#f0f4ff;border-color:#0b0e1e}
+html.dark .mp3-drop{background:#262e54;border-color:#0b0e1e;color:#f0f4ff}
+html.dark .mp3-drop.over{background:#1e4a35}
+html.dark .mp3-sel,
+html.dark .mp3-badge{background:#3b3214;color:#ffe36a;border-color:#0b0e1e}
+html.dark .info-desc,
+html.dark .reg-sub,
+html.dark .row,
+html.dark .empty,
+html.dark .adminBtn,
+html.dark .adm-h3{color:#f0f4ff}
+html.dark .row{border-bottom-color:#323f73}
+html.dark .row.me{color:#1b1f3b}
+html.dark .row .ph{color:#b7c5f0}
+html.dark .scorebox span,
+html.dark .hint,
+html.dark .lb-phone-badge{background:#3b3214;color:#ffe36a;border-color:#0b0e1e}
+html.dark .lang-opt.active{background:#2b386a}
+html.dark .lang-opt[aria-selected="true"]{background:#4a3f18;color:#ffe36a}
+html.dark .audio-top-btn.muted{background:#471d28;color:#ff8a9a}
