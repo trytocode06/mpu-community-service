@@ -2,7 +2,7 @@
 /* Quiz It Right: Normal Quiz Mode (10 items, no name/phone, no leaderboard) and 60-Second Timed Mode (name+phone + leaderboard) */
 /* gm = game mode: "quiz" (10 items) or "timed" (60-second countdown) */
 var TIMED_SECONDS=60;
-var S={gm:"quiz",playerName:"",playerPhone:"",score:0,streak:0,best:0,mistakes:0,correct:0,idx:0,t0:0,timeLeft:TIMED_SECONDS,tick:null,sel:false,queue:[],deck:[],cur:null,nxt:null,last:null,over:false,runId:0};
+var S={gm:"quiz",playerName:"",playerPhone:"",lastEntryId:"",score:0,streak:0,best:0,mistakes:0,correct:0,idx:0,t0:0,timeLeft:TIMED_SECONDS,tick:null,sel:false,queue:[],deck:[],cur:null,nxt:null,last:null,over:false,runId:0};
 var lbShowPhones=false;
 
 /* ---- Full state reset: guarantees zero leftover gameplay state between runs ---- */
@@ -20,7 +20,7 @@ function resetQuizState(){
 }
 
 function clearPlayerInfo(){
- S.playerName="";S.playerPhone="";
+ S.playerName="";S.playerPhone="";S.lastEntryId="";
 }
 
 /* ---- 60-Second Mode Player Registration (name + phone number) ---- */
@@ -199,21 +199,10 @@ async function onRoundComplete(){
   var pName=S.playerName||t("board.player");
   var pPhone=S.playerPhone||"";
   var boardData=await load("timed");
-  var normName=pName.toLowerCase(),normPhone=pPhone.replace(/\D/g,"");
-  var existing=boardData.filter(function(e){
-   return (e.name||"").toLowerCase()===normName&&((e.phone||"").replace(/\D/g,"")===normPhone);
-  })[0];
-  var target;
-  if(!existing){
-   target={name:pName,phone:pPhone,score:finalScore,time:ms};
-   boardData.push(target);
-  }else{
-   if(finalScore>existing.score||(finalScore===existing.score&&ms<existing.time)){
-    existing.score=finalScore;existing.time=ms;
-   }
-   existing.name=pName;existing.phone=pPhone;
-   target=existing;
-  }
+  var entryId="run_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);
+  var target={id:entryId,name:pName,phone:pPhone,score:finalScore,time:ms};
+  boardData.push(target);
+  S.lastEntryId=entryId;
   sortBoard(boardData);
   await save("timed",boardData);
   var pos=boardData.indexOf(target);
@@ -270,7 +259,7 @@ async function onRoundComplete(){
 /* ---- Leaderboard Modal (60-Second Mode only, privacy-first with gear toggle) ---- */
 async function renderLeaderboardModal(){
  var data=sortBoard(await load("timed"));
- var meKey=S.playerName?(S.playerName.toLowerCase()+"|"+(S.playerPhone||"")):"";
+ var meKey=S.lastEntryId||(S.playerName?(S.playerName.toLowerCase()+"|"+(S.playerPhone||"")):"");
  renderRows($("#lbList"),data,meKey,false,lbShowPhones);
  $("#lbGearBtn").classList.toggle("active",lbShowPhones);
  $("#lbGearBtn").setAttribute("aria-pressed",lbShowPhones?"true":"false");

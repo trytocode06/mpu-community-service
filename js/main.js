@@ -122,3 +122,25 @@ document.addEventListener("keydown",function(e){
 });
 
 syncAudioControls();
+
+/* ---- Night City Dark Mode (persisted in localStorage, synced across header & settings) ---- */
+function applyDarkMode(isDark){
+ document.documentElement.classList.toggle("dark",!!isDark);
+ try{localStorage.setItem("rr:darkMode",isDark?"1":"0")}catch(e){}
+ var tb=$("#themeBtn");
+ if(tb){
+  tb.textContent=isDark?"☀️":"🌙";
+  tb.setAttribute("aria-pressed",isDark?"true":"false");
+ }
+ var sd=$("#setDarkMode");
+ if(sd)sd.checked=!!isDark;
+}
+var themeBtn=$("#themeBtn");
+if(themeBtn){
+ themeBtn.onclick=function(){applyDarkMode(!document.documentElement.classList.contains("dark"))};
+}
+var setDarkChk=$("#setDarkMode");
+if(setDarkChk){
+ setDarkChk.onchange=function(){applyDarkMode(setDarkChk.checked)};
+}
+applyDarkMode(document.documentElement.classList.contains("dark"));

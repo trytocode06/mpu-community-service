@@ -61,7 +61,11 @@ function renderRows(el,data,meKey,compact,showPhones){
  if(!data.length){el.innerHTML=tSpan("board.empty","empty");return}
  data.forEach(function(e,i){
   var entryKey=(e.name||"").toLowerCase()+"|"+(e.phone||"");
-  var isMe=meKey&&(entryKey===meKey||(e.name||"").toLowerCase()===meKey);
+  var isMe=false;
+  if(meKey){
+   if(e.id)isMe=(e.id===meKey);
+   else isMe=(entryKey===meKey||(e.name||"").toLowerCase()===meKey);
+  }
   var r=document.createElement("div");
   r.className="row"+(compact?" c":" lb-row")+(isMe?" me":"");
   var rk=document.createElement("div");rk.className="rk";
