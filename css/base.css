@@ -277,3 +277,150 @@ html.dark .lb-phone-badge{background:#3b3214;color:#ffe36a;border-color:#0b0e1e}
 html.dark .lang-opt.active{background:#2b386a}
 html.dark .lang-opt[aria-selected="true"]{background:#4a3f18;color:#ffe36a}
 html.dark .audio-top-btn.muted{background:#471d28;color:#ff8a9a}
+
+/* ---- Apple-Inspired Liquid Glass (Main Menu Panel & Title Only) ---- */
+:root {
+  --lg-op: 0.58;
+  --lg-op-top: 0.68;
+  --lg-op-bot: 0.52;
+  --lg-blur: 24px;
+  --lg-sheen-op: 1;
+  --lg-title-op: 1;
+  --lg-bg-top: rgba(255, 255, 255, var(--lg-op-top));
+  --lg-bg-mid: rgba(255, 255, 255, var(--lg-op));
+  --lg-bg-bot: rgba(240, 248, 255, var(--lg-op-bot));
+  --lg-fg: #1D1D1F;
+  --lg-border: rgba(255, 255, 255, 0.45);
+  --lg-rim-top: rgba(255, 255, 255, 0.78);
+  --lg-rim-left: rgba(255, 255, 255, 0.62);
+  --lg-hairline: rgba(29, 29, 31, 0.10);
+  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 62%);
+  --lg-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 1px 14px rgba(255, 255, 255, 0.35),
+    inset -1px -1px 0 rgba(29, 29, 31, 0.08),
+    0 18px 42px rgba(15, 23, 42, 0.16),
+    0 4px 12px rgba(15, 23, 42, 0.08),
+    0 0 0 1px var(--lg-hairline);
+  --lg-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark {
+  --lg-bg-top: rgba(46, 46, 52, var(--lg-op-top));
+  --lg-bg-mid: rgba(28, 28, 30, var(--lg-op));
+  --lg-bg-bot: rgba(18, 18, 22, var(--lg-op-bot));
+  --lg-fg: #F5F5F7;
+  --lg-border: rgba(255, 255, 255, 0.18);
+  --lg-rim-top: rgba(255, 255, 255, 0.32);
+  --lg-rim-left: rgba(255, 255, 255, 0.24);
+  --lg-hairline: rgba(255, 255, 255, 0.08);
+  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 36%, transparent 60%);
+  --lg-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 16px rgba(255, 255, 255, 0.08),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.38),
+    0 22px 48px rgba(0, 0, 0, 0.52),
+    0 6px 18px rgba(0, 0, 0, 0.32),
+    0 0 0 1px var(--lg-hairline);
+}
+
+/* Main Menu Container Bar ONLY */
+#s-menu > .panel,
+html.dark #s-menu > .panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, var(--lg-bg-top) 0%, var(--lg-bg-mid) 52%, var(--lg-bg-bot) 100%);
+  color: var(--lg-fg);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+  backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+  border: 1px solid var(--lg-border);
+  border-top-color: var(--lg-rim-top);
+  border-left-color: var(--lg-rim-left);
+  border-radius: 28px;
+  box-shadow: var(--lg-shadow);
+  transition:
+    transform 0.45s var(--lg-spring),
+    box-shadow 0.45s var(--lg-spring),
+    border-color 0.45s var(--lg-spring);
+}
+
+#s-menu > .panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lg-sheen);
+  opacity: var(--lg-sheen-op);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#s-menu > .panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  #s-menu > .panel:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* "BIN IT RIGHT!" Liquid Glass Title */
+#s-menu > h1 {
+  position: relative;
+  display: inline-block;
+  letter-spacing: 1.5px;
+  text-shadow: none;
+  opacity: var(--lg-title-op);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(244, 250, 255, 0.72) 44%,
+    rgba(210, 236, 255, 0.50) 53%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.88);
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.70))
+    drop-shadow(0 8px 18px rgba(15, 36, 68, 0.28))
+    drop-shadow(0 2px 4px rgba(15, 36, 68, 0.22));
+  transition:
+    transform 0.45s var(--lg-spring),
+    filter 0.45s var(--lg-spring),
+    opacity 0.2s ease;
+}
+
+html.dark #s-menu > h1 {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(226, 238, 255, 0.68) 44%,
+    rgba(160, 194, 255, 0.42) 53%,
+    rgba(245, 245, 247, 0.85) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.45);
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.32))
+    drop-shadow(0 0 22px rgba(140, 200, 255, 0.32))
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.62));
+}
+
+/* Live-preview mode while dragging the Glass Transparency slider */
+#settingsModal {
+  transition: background 0.2s ease;
+}
+#settingsModal.previewing {
+  background: rgba(27, 31, 59, 0.12);
+}
+#settingsModal.previewing .settings-panel {
+  opacity: 0.78;
+}
