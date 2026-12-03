@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-i18n="title">Quiz It Right – Recycling Game</title>
+<title data-i18n="title">Bin It Right! – Recycling Game</title>
 <!-- Hide the title-screen layers before the first frame (skipped for reduced motion); intro.js animates them in.
      Failsafe: if intro.js never runs, everything is shown after 4s. -->
 <script>(function(){var r=document.documentElement;if(r.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){r.classList.add("intro");setTimeout(function(){r.classList.remove("intro")},4000)}})()</script>
@@ -20,6 +20,7 @@
 <!-- Top-right controls: Sort It Right Reset + Language switcher -->
 <div class="top-controls" id="topControls">
  <button class="lang-btn reset-top-btn" id="sortResetBtn" type="button" style="display:none" data-i18n="sort.reset" data-i18n-aria="sort.resetAria" aria-label="Reset Sort It Right progress">↺ RESET</button>
+ <button class="lang-btn audio-top-btn" id="settingsBtn" type="button" data-i18n-aria="audio.settingsAria" aria-label="Audio Settings" title="Audio Settings">🔊</button>
  <div class="lang" id="lang">
   <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-aria="lang.label" aria-label="Language"><span id="langCode">ENG</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <ul class="lang-list" id="langList" role="listbox" tabindex="-1" data-i18n-aria="lang.label" aria-label="Language" hidden></ul>
@@ -28,7 +29,7 @@
 
 <!-- Main menu -->
 <section class="screen on" id="s-menu">
- <h1 data-intro="1">QUIZ IT RIGHT</h1>
+ <h1 data-intro="1">BIN IT RIGHT!</h1>
  <div class="panel" data-intro="2">
   <button class="btn" id="mainPlay" data-intro="3" data-i18n="menu.play">PLAY</button>
   <div class="menu-sub" data-intro="4">
@@ -198,6 +199,33 @@
  </div>
 </div>
 
+
+<!-- Audio Settings Modal (synchronized with Admin Panel MP3 Audio Library) -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+ <div class="panel settings-panel">
+  <div class="lb-head">
+   <span></span>
+   <h2 class="modal-h2 lb-title" id="settingsTitle" data-i18n="audio.settingsTitle">AUDIO SETTINGS</h2>
+   <button class="lb-icon-btn lb-close-btn" id="settingsClose" type="button" data-i18n-aria="adm.close" aria-label="Close">✕</button>
+  </div>
+  <div class="audio-controls-box">
+   <label class="audio-toggle-row">
+    <span data-i18n="audio.masterSfx">Sound Effects (60s Mode)</span>
+    <span class="sw"><input type="checkbox" id="setSoundOn"><i class="sw-track"></i></span>
+   </label>
+   <label class="audio-vol-row">
+    <span data-i18n="audio.volume">Master Volume</span>
+    <span class="vol-wrap"><input type="range" id="setVol" min="0" max="100" value="85"><b id="setVolVal">85%</b></span>
+   </label>
+   <label class="audio-toggle-row">
+    <span data-i18n="audio.shuffleWin">Shuffle Win Audio</span>
+    <span class="sw"><input type="checkbox" id="setShuffleWin"><i class="sw-track"></i></span>
+   </label>
+  </div>
+  <div class="cap" data-i18n="audio.settingsNote">Upload and manage custom .mp3 tracks in the Admin Panel (⚙).</div>
+ </div>
+</div>
+
 <!-- Admin -->
 <button class="adminBtn" id="adminBtn" aria-label="Admin" data-i18n-aria="adm.btn">⚙</button>
 <div class="modal" id="adm"><div class="panel">
@@ -213,9 +241,41 @@
   <div id="admList"></div>
   <button class="btn sm red" id="admClear" data-i18n="adm.clear">CLEAR ALL SCORES</button><button class="btn sm alt" id="admX2" data-i18n="adm.close">CLOSE</button>
   <div class="cap" id="admCap"></div>
-  <div style="border-top:3px solid var(--ink);margin-top:10px;padding-top:8px">
+
+  <div class="adm-sec">
    <div class="cap" id="admSort"></div>
    <button class="btn sm red" id="admSortReset" data-i18n="adm.resetSort">RESET SORT IT RIGHT PROGRESS</button>
+  </div>
+
+  <!-- MP3 Audio Library (60-Second Mode) -->
+  <div class="adm-sec audio-lib">
+   <h3 class="adm-h3" data-i18n="audio.libTitle">🎵 MP3 AUDIO LIBRARY</h3>
+   <div class="cap" data-i18n="audio.libSub">Plays in 60-Second Mode only. Enabled Win tracks shuffle without repeating back-to-back.</div>
+
+   <div class="audio-controls-box">
+    <label class="audio-toggle-row">
+     <span data-i18n="audio.masterSfx">Sound Effects (60s Mode)</span>
+     <span class="sw"><input type="checkbox" id="admSoundOn"><i class="sw-track"></i></span>
+    </label>
+    <label class="audio-vol-row">
+     <span data-i18n="audio.volume">Master Volume</span>
+     <span class="vol-wrap"><input type="range" id="admVol" min="0" max="100" value="85"><b id="admVolVal">85%</b></span>
+    </label>
+    <label class="audio-toggle-row">
+     <span data-i18n="audio.shuffleWin">Shuffle Win Audio</span>
+     <span class="sw"><input type="checkbox" id="admShuffleWin"><i class="sw-track"></i></span>
+    </label>
+   </div>
+
+   <div class="mp3-drop" id="mp3Dropzone" tabindex="0" role="button" aria-label="Upload MP3 files">
+    <input type="file" id="mp3FileInput" accept=".mp3,audio/mpeg" multiple hidden>
+    <div class="mp3-drop-ic">🎧</div>
+    <div class="mp3-drop-txt" data-i18n="audio.dropText">Drag &amp; drop .mp3 files here</div>
+    <button class="btn sm alt" id="mp3UploadBtn" type="button" data-i18n="audio.uploadBtn">UPLOAD MP3s</button>
+   </div>
+   <div class="mp3-msg" id="mp3Msg" role="status" aria-live="polite"></div>
+
+   <div class="mp3-list" id="mp3TrackList"></div>
   </div>
  </div>
 </div></div>
@@ -225,6 +285,8 @@
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/storage.js"></script>
+<script src="assets/audio/tracks.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/sort.js"></script>

@@ -37,9 +37,9 @@ $("#regName").addEventListener("keydown",function(e){if(e.key==="Enter")$("#regP
 $("#regPhone").addEventListener("keydown",function(e){if(e.key==="Enter")submitTimedReg()});
 $("#restartBtn").onclick=newRound;
 $("#quitBtn").onclick=quitRound;
-$("#again").onclick=newRound;
-$("#newPlayer").onclick=openTimedReg;
-$("#home").onclick=function(){resetQuizState();clearPlayerInfo();show("s-home")};
+$("#again").onclick=function(){if(typeof Mp3AudioStore!=="undefined")Mp3AudioStore.stopAll();newRound()};
+$("#newPlayer").onclick=function(){if(typeof Mp3AudioStore!=="undefined")Mp3AudioStore.stopAll();openTimedReg()};
+$("#home").onclick=function(){if(typeof Mp3AudioStore!=="undefined")Mp3AudioStore.stopAll();resetQuizState();clearPlayerInfo();show("s-home")};
 
 /* ---- Leaderboard Modal (60-Second Mode only) ---- */
 $("#menuLbBtn").onclick=openLeaderboard;
@@ -63,7 +63,39 @@ $("#admClear").onclick=async function(){
  await save(admGm,[]);admList();
 };
 
-/* ---- Info box & Canva slides (?) modals ---- */
+/* ---- MP3 Audio Library & Synchronized Settings Wiring ---- */
+function bindAudioControl(soundId,volId,shufId){
+ var sEl=$(soundId),vEl=$(volId),shEl=$(shufId);
+ if(sEl)sEl.onchange=function(){Mp3AudioStore.updateSettings({soundEnabled:sEl.checked})};
+ if(vEl)vEl.oninput=function(){Mp3AudioStore.updateSettings({volume:Number(vEl.value)/100})};
+ if(shEl)shEl.onchange=function(){Mp3AudioStore.updateSettings({shuffleWin:shEl.checked})};
+}
+bindAudioControl("#admSoundOn","#admVol","#admShuffleWin");
+bindAudioControl("#setSoundOn","#setVol","#setShuffleWin");
+
+var mp3Input=$("#mp3FileInput"),mp3Drop=$("#mp3Dropzone"),mp3Btn=$("#mp3UploadBtn");
+if(mp3Btn&&mp3Input){
+ mp3Btn.onclick=function(e){e.stopPropagation();mp3Input.click()};
+}
+if(mp3Drop&&mp3Input){
+ mp3Drop.onclick=function(){mp3Input.click()};
+ mp3Drop.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();mp3Input.click()}});
+ mp3Drop.addEventListener("dragover",function(e){e.preventDefault();mp3Drop.classList.add("over")});
+ mp3Drop.addEventListener("dragleave",function(){mp3Drop.classList.remove("over")});
+ mp3Drop.addEventListener("drop",function(e){
+  e.preventDefault();
+  mp3Drop.classList.remove("over");
+  if(e.dataTransfer&&e.dataTransfer.files)handleMp3Upload(e.dataTransfer.files);
+ });
+}
+if(mp3Input){
+ mp3Input.onchange=function(){
+  if(mp3Input.files&&mp3Input.files.length)handleMp3Upload(mp3Input.files);
+  mp3Input.value="";
+ };
+}
+
+/* ---- Settings, Info box & Canva slides (?) modals ---- */
 function openModal(id){
  var m=$(id);
  m.classList.add("on");
@@ -72,6 +104,10 @@ function openModal(id){
 function closeModal(id){
  $(id).classList.remove("on");
 }
+
+$("#settingsBtn").onclick=function(){syncAudioControls();openModal("#settingsModal")};
+$("#settingsClose").onclick=function(){closeModal("#settingsModal")};
+$("#settingsModal").onclick=function(e){if(e.target===this)closeModal("#settingsModal")};
 
 $("#infoBtn").onclick=function(){openModal("#infoModal")};
 $("#infoClose").onclick=function(){closeModal("#infoModal")};
@@ -82,5 +118,7 @@ $("#slidesClose").onclick=function(){closeModal("#slidesModal")};
 $("#slidesModal").onclick=function(e){if(e.target===this)closeModal("#slidesModal")};
 
 document.addEventListener("keydown",function(e){
- if(e.key==="Escape"){closeModal("#infoModal");closeModal("#slidesModal");closeLeaderboard()}
+ if(e.key==="Escape"){closeModal("#infoModal");closeModal("#slidesModal");closeModal("#settingsModal");closeLeaderboard();admClose()}
 });
+
+syncAudioControls();

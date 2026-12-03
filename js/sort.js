@@ -80,7 +80,7 @@ function clearStage(){
  var n=ST.stage,st=Math.max(1,Math.round(3*ST.lives/MAX_LIVES));
  ST.stars[n-1]=Math.max(ST.stars[n-1],st);ST.unlocked=Math.max(ST.unlocked,Math.min(5,n+1));saveSort();
  if(n===5){$("#winStars").textContent=starStr(st);setTimeout(function(){show("s-win");confetti()},600)}
- else{setT($("#popTitle"),"sort.clear",{n:n});$("#popStars").textContent=starStr(st);setTimeout(function(){$("#pop").classList.add("on")},600)}
+ else{setT($("#popTitle"),"sort.clear",{n:n});$("#popStars").textContent=starStr(st);setTimeout(function(){$("#pop").classList.add("on");confetti()},600)}
 }
 function startStage(n){
  ST.lives=MAX_LIVES; // every new stage starts with full lives

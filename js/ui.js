@@ -18,6 +18,7 @@ function show(id){
  var playing=id==="s-game"||id==="s-sort";
  $("#adminBtn").style.display=playing?"none":"block";
  $("#lang").style.display=playing?"none":"";
+ var sb=$("#settingsBtn");if(sb)sb.style.display=playing?"none":"";
  if(playing)closeLang(false); // no language switching mid-game
  var inSort=id==="s-map"||id==="s-over"||id==="s-win";
  var rbtn=$("#sortResetBtn");
@@ -81,9 +82,21 @@ function renderRows(el,data,meKey,compact,showPhones){
  });
 }
 
+/* Silent celebratory confetti used on winning screens across all game modes */
 function confetti(){
- if(reduce)return;var c=["#ff4a4a","#ffc81e","#38c85a","#2f7df6","#ff8a1f","#c056ff"];
- for(var i=0;i<60;i++){var d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%6];
-  d.style.animationDuration=(1.8+Math.random()*1.8)+"s";d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);
-  (function(x){setTimeout(function(){x.remove()},4500)})(d)}
+ if(reduce)return;
+ var c=["#ff4a4a","#ffc81e","#38c85a","#2f7df6","#ff8a1f","#c056ff","#ff6eb4"];
+ for(var i=0;i<90;i++){
+  var d=document.createElement("div");
+  d.className="conf";
+  d.style.left=(Math.random()*100)+"vw";
+  d.style.width=(8+Math.random()*7)+"px";
+  d.style.height=(10+Math.random()*10)+"px";
+  d.style.borderRadius=(i%3===0?"50%":"2px");
+  d.style.background=c[i%c.length];
+  d.style.animationDuration=(1.8+Math.random()*2.0)+"s";
+  d.style.animationDelay=(Math.random()*0.6)+"s";
+  document.body.appendChild(d);
+  (function(x){setTimeout(function(){x.remove()},4800)})(d);
+ }
 }

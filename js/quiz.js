@@ -65,6 +65,7 @@ function pickTimed(){
 
 /* ---- flow: hub -> (reg if timed) -> game -> results ---- */
 function newRound(){
+ if(typeof Mp3AudioStore!=="undefined")Mp3AudioStore.stopAll();
  resetQuizState();
  S.runId++;
  if(S.gm==="quiz"){
@@ -131,6 +132,7 @@ function select(v){S.sel=v;$("#cur").classList.toggle("sel",v)}
 
 /* BACK during a round: stop the clock, wipe all round state, and return to the Quiz It Right hub. */
 function quitRound(){
+ if(typeof Mp3AudioStore!=="undefined")Mp3AudioStore.stopAll();
  resetQuizState();
  clearPlayerInfo();
  S.over=true;
@@ -148,6 +150,7 @@ function onItemDropped(item,bin){
   if(S.gm==="quiz"){S.streak++;pts=Math.min(10+(S.streak-1)*5,25)}else{pts=10*m;S.streak++}
   S.best=Math.max(S.best,S.streak);S.score+=pts;S.correct++;
   anim(binEl,"bounce");pop(binEl,"+"+pts+(S.gm==="timed"?(m>1?" x"+m:""):(S.streak>1?" 🔥":" 🪙")));
+  if(S.gm==="timed"&&typeof Mp3AudioStore!=="undefined")Mp3AudioStore.playEvent("correct");
   hint.classList.remove("show");
   if(S.gm==="quiz"){
    $("#xpbar").style.width=(S.correct*10)+"%";
@@ -157,6 +160,7 @@ function onItemDropped(item,bin){
  }else{
   S.score=Math.max(0,S.score-5);S.streak=0;S.mistakes++;
   anim(binEl,"shake");pop(binEl,"-5","#ff8a8a");
+  if(S.gm==="timed"&&typeof Mp3AudioStore!=="undefined")Mp3AudioStore.playEvent("wrong");
   hint.innerHTML="💡 "+tSpan("hint."+item.n)+(S.gm==="quiz"?" — "+tSpan("game.tryAgain"):"");
   hint.classList.add("show");
   select(false);
@@ -223,6 +227,7 @@ async function onRoundComplete(){
  S.over=true;
 
  show("s-result");confetti();
+ if(!quiz&&typeof Mp3AudioStore!=="undefined")Mp3AudioStore.playEvent("win");
 }
 
 /* ---- drag (mouse + touch) and tap-then-tap-bin on the current item ---- */
