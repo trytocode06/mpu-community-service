@@ -153,8 +153,9 @@ function onItemDropped(item,bin){
   if(S.gm==="timed"&&typeof Mp3AudioStore!=="undefined")Mp3AudioStore.playEvent("correct");
   hint.classList.remove("show");
   if(S.gm==="quiz"){
-   $("#xpbar").style.width=(S.correct*10)+"%";
-   if(S.correct===10){hud();return onRoundComplete()}
+   var qTotal=ITEMS.length;
+   $("#xpbar").style.width=((S.correct/qTotal)*100)+"%";
+   if(S.correct===qTotal){hud();return onRoundComplete()}
   }
   advance();
  }else{
@@ -186,7 +187,7 @@ async function onRoundComplete(){
 
  setT($("#rTitle"),quiz?"res.done":"res.timeUp");
  $("#rScore").textContent=finalScore;
- $("#rCorrect").textContent=quiz?(finalCorrect+"/10"):finalCorrect;
+ $("#rCorrect").textContent=quiz?(finalCorrect+"/"+ITEMS.length):finalCorrect;
  $("#rTime").textContent=(ms/1000).toFixed(1)+"s";
  setT($("#rL4"),quiz?"res.bonus":"res.streak");
  $("#rX").textContent=quiz?("+"+bonus):("🔥 "+finalBest);
